@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>RemoteKit ⎯ phone controls, out of the box</title>
+  <link rel="icon" href="assets/emberkit.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <!-- the SDK's own styles (copied into vendor/ by build.js), then the site's look -->
+  <link rel="stylesheet" href="vendor/console.css" />
+  <link rel="stylesheet" href="vendor/remote.css" />
+  <link rel="stylesheet" href="vendor/remotekit/remotekit.css" />
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    /* a catalog, not a remote: hide the remote shell the demo builds */
+    .r-topbar, .r-join-screen, #controls { display: none !important; }
+    .banner { --banner: url('assets/starry-night.svg'); --banner-pos: 50% 28%; }
+    .back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; font-size: 13px; color: rgba(192,192,192,0.7); text-decoration: none; transition: color 0.2s; }
+    .back img { width: 28px; height: 28px; }
+    .back span { font: 400 34px/1 var(--script); color: #fff; transition: color 0.2s; }
+    .back:hover, .back:hover span { color: var(--red); }
+    /* two custom tones for the faders: any .rk-tone-<name> works with tone: '<name>' */
+    .rk-tone-mario { --rk-bg: #e52521; --rk-edge: #8f1210; --rk-fg: #fff; }
+    .rk-tone-sky { --rk-bg: #049cd8; --rk-edge: #025f86; --rk-fg: #fff; }
+    .readout { margin-top: 2px; font: 400 12px/18px var(--mono); color: rgba(192,192,192,0.55); min-height: 18px; white-space: pre-wrap; }
+    .readout b { color: var(--coral); font-weight: 400; }
+    .tones { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px 10px; }
+    .sbs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
+    .sliders { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; height: 230px; }
+    .stage .rk-stick-xy { width: min(100%, 280px); }
+  </style>
+</head>
+<body>
+  <div id="controls"></div>
+  <div class="banner" role="img" aria-label="The Starry Night, by Vincent van Gogh"></div>
+
+  <main><article class="content" id="g">
+    <a class="back" href="index.html">← <img src="assets/emberkit.svg" alt="" /><span>emberkit</span></a>
+    <h1 class="big">RemoteKit</h1>
+    <p class="pron glow-a">/rɪˈmoʊt · kɪt/</p>
+    <p class="small">(Noun) The drawer of chunky, slightly squishy phone controls that turns any web game into a couch game — buttons that sink on a coloured edge, a d-pad, an elastic joystick, ability tiles that recharge, meters, faders — each one <b>buzzing under your thumb</b> and wired straight to the big screen with one line.</p>
+    <button class="link-btn" id="tryBtn" type="button">⌘ Try it on your phone</button>
+    <div class="qr" id="qr"><span class="qr-code"></span><p class="small" style="margin:0">Scan to open this page on a phone: every control below vibrates (Android) or ticks (iPhone, iOS 18+).</p></div>
+  </article></main>
+
+  <script src="vendor/identity.js"></script>
+  <script src="vendor/remote.js"></script>
+  <script src="vendor/remotekit/remotekit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="site.js"></script>
+  <script>
+    // demo mode: no room, no connection; controls work locally and we show what they'd send
+    if (!new URLSearchParams(location.search).has('demo')) history.replaceState(null, '', location.pathname + '?demo=1');
+    const remote = Console.remote({ identity: false, startButton: false });
+    const rk = RemoteKit(remote);
+    // demo mode freezes all motion (it's built for the big screen's static preview); the showcase wants it live
+    document.body.classList.remove('r-demo');
+
+    /* ── make haptics and actions visible ── */
+    const showBuzz = Site.buzzIndicator(), realBuzz = remote.buzz;
+    let lastAction = '';
+    remote.buzz = (p) => { realBuzz(p); showBuzz(p); };
+    remote.action = (name) => { lastAction = name; lastActionAt = performance.now(); };
+    let lastActionAt = 0;
+
+    /* ── page scaffolding ── */
+    const g = document.getElementById('g');
+    const readouts = [];
+    const fmt = (v) => (v && typeof v === 'object' ? `{ x: ${(+v.x).toFixed(2)}, y: ${(+v.y).toFixed(2)} }` : typeof v === 'number' ? v.toFixed(2) : String(v));
+    function section(shot, title, tag, text, code, keys, ...kids) {
+      const s = document.createElement('section');
+      s.id = shot; s.dataset.shot = shot;
+      s.innerHTML = `<h2>${title}</h2>${tag ? Site.runic(tag) : ''}<p class="small">${text}</p>`;
+      const stage = document.createElement('div');
+      stage.className = 'stage';
+      stage.append(...kids);
+      if (keys) {
+        const r = document.createElement('div'); r.className = 'readout';
+        stage.append(r);
+        readouts.push({ r, keys });
+      }
+      s.append(stage);
+      if (code) s.append(Site.codeBlock(code, { onCopy: (ok) => remote.buzz(ok ? [10, 30, 16] : [6, 30, 6]) }));
+      g.append(s);
+      return s;
+    }
+    const cap = (node, text) => { const w = document.createElement('div'); w.append(node); const c = document.createElement('div'); c.className = 'cap'; c.textContent = text; w.append(c); return w; };
+    const grid = (cls, ...kids) => { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; };
+    // live readout of what each section's controls would send to the big screen
+    (function tick() {
+      const inp = remote.inputs, recent = performance.now() - lastActionAt < 900;
+      for (const { r, keys } of readouts) {
+        const parts = keys.filter((k) => k[0] !== '!').map((k) => `input.${k} = ${inp[k] === undefined ? '—' : fmt(inp[k])}`);
+        const acts = keys.filter((k) => k[0] === '!').map((k) => k.slice(1));
+        if (acts.length) parts.push(recent && acts.includes(lastAction) ? `<b>action('${lastAction}')</b>` : `action(${acts.map((a) => `'${a}'`).join(' | ')})`);
+        const html = parts.join('   ');
+        if (r.innerHTML !== html) r.innerHTML = html;
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    /* ── the controls ── */
+    const TONES = ['blue', 'red', 'pink', 'green', 'orange', 'gold', 'cyan', 'violet', 'slate', 'white', 'rainbow'];
+    section('buttons', 'Buttons', 'rk.button', 'Eleven tones, each a face on a darker edge. Press one and it sinks, squashes, flashes and springs back.',
+      "rk.button({ label: 'Fire', icon: 'crosshairs', tone: 'red', hold: 'fire' })   // held: input.fire\nrk.button({ label: 'Jump', tone: 'green', tap: 'jump' })                     // tapped: action('jump')",
+      TONES.map((t) => '!' + t),
+      grid('tones', ...TONES.map((t) => rk.button({ label: t, tone: t, size: 'sm', tap: t }))));
+
+    const held = rk.button({ label: 'Fire', icon: 'crosshairs', tone: 'red', hold: 'fire', size: 'lg', repeatBuzz: 117 });
+    held.id = 'heldBtn';
+    const lock = rk.button({ icon: 'lock-open', iconOn: 'lock', tone: 'pink', toneOn: 'red', toggle: 'lock', size: 'lg', title: 'Lock' });
+    const lockOn = rk.button({ icon: 'lock-open', iconOn: 'lock', tone: 'pink', toneOn: 'red', toggle: 'lock2', size: 'lg', title: 'Lock' });
+    lockOn.setOn(true);
+    const off = rk.button({ label: 'Jump', icon: 'arrow-up', tone: 'green', tap: 'jump' }); off.disabled = true;
+    section('button-modes', 'Hold, toggle, group', 'modes', 'Hold for as long as a finger is down (with a tick per shot), toggle to latch, and group buttons edge to edge with their inner corners trimmed.',
+      "rk.group(\n  rk.button({ label: 'Fire', tone: 'red', hold: 'fire', repeatBuzz: 117 }),\n  rk.button({ icon: 'lock-open', iconOn: 'lock', tone: 'pink', toneOn: 'red', toggle: 'lock' }))",
+      ['fire', 'lock'],
+      cap(rk.group(held, lock), 'held · Fire pressed in'), cap(rk.group(rk.button({ label: 'Fire', icon: 'crosshairs', tone: 'red', hold: 'f2', size: 'lg' }), lockOn), 'toggled · Lock latched'), cap(off, 'disabled'));
+
+    section('dpad', 'D-pad', 'two-way', 'The big pair from the original racer: hold left or right. Each press clicks under the thumb.',
+      "rk.dpad({ axes: 'x' })   // input.left, input.right", ['left', 'right'], rk.dpad({ axes: 'x' }));
+    section('dpad-cross', 'Cross & face buttons', 'four-way', 'A cross around a recessed hub, and four round face buttons in a diamond.',
+      "rk.dpad({ axes: 'xy', axisKey: 'dir' })   // input.up / down / left / right, input.dir = { x, y }\nrk.face()   // A B X Y → action('a') …",
+      ['dir', '!a', '!b', '!x', '!y'], grid('sbs', rk.dpad({ axes: 'xy', axisKey: 'dir', keys: { left: 'l4', right: 'r4', up: 'u4', down: 'd4' } }), rk.face()));
+    const joy = rk.joystick({ key: 'move', label: 'Move' }); joy.id = 'joy';
+    section('joystick', 'Joystick', 'analog', 'A thumb tied to the centre by an elastic band: the further you stretch it the harder it pulls back, and the stronger the push. Let go and it springs home.',
+      "rk.joystick({ key: 'move' })   // input.move = { x, y }, each -1…1", ['move'], joy);
+    const pad = rk.trackpad({ key: 'steer' }); pad.id = 'pad';
+    section('trackpad', 'Trackpad', 'one axis', 'The same band on a single axis, for steering. The side you lean toward lights up.',
+      "rk.trackpad({ key: 'steer' })   // input.steer = -1…1", ['steer'], pad);
+
+    const a1 = rk.ability({ label: 'Shield', icon: 'shield-halved', tone: 'cyan', action: 'shield' }); a1.setCount(2);
+    const a2 = rk.ability({ label: 'Boost', icon: 'angles-up', tone: 'rainbow', action: 'boost' });
+    const a3 = rk.ability({ label: 'Shield', icon: 'shield-halved', tone: 'cyan', action: 'shield' }); a3.activate(3400, 5000);
+    const a4 = rk.ability({ label: 'Cannon', icon: 'burst', tone: 'orange', action: 'cannon', glow: true });
+    const a5 = rk.ability({ label: 'Boost', icon: 'angles-up', tone: 'rainbow', action: 'boost' }); a5.cooldown(4200, 6000);
+    const a6 = rk.ability({ label: 'Shield', icon: 'shield-halved', tone: 'cyan', action: 'shield' }); a6.setCount(0);
+    section('abilities', 'Ability tiles', 'cooldowns', 'Icon, name and a count or timer. They recharge, run down, glow when ready, and shake their head if you tap too early. Bind them to the game’s state and they keep themselves up to date.',
+      "rk.ability({ label: 'Boost', icon: 'angles-up', tone: 'rainbow', action: 'boost',\n  bind: { cooldown: 'boostCd', cooldownTotal: 6000 } })",
+      ['!shield', '!boost', '!cannon'],
+      rk.row(cap(a1, 'ready ×2'), cap(a2, 'ready'), cap(a4, 'ready · glow')), rk.row(cap(a3, 'active'), cap(a5, 'cooling · tap me'), cap(a6, 'empty')));
+
+    const m1 = rk.meter({ label: 'Health', value: 82 });
+    const m2 = rk.meter({ label: 'Fuel', icon: 'gas-pump', value: 34 });
+    const m3 = rk.meter({ label: 'Hull', value: 7 });
+    const hit = rk.button({ label: 'Hit', icon: 'burst', tone: 'red', size: 'sm', onDown: () => m1.set(Math.max(0, (m1._v ?? 82) - 15)) });
+    const heal = rk.button({ label: 'Heal', icon: 'heart', tone: 'green', size: 'sm', onDown: () => m1.set(100) });
+    const origSet = m1.set; m1.set = (v, m) => { m1._v = v; origSet(v, m); };
+    section('meters', 'Meters', 'status', 'Striped bars that go amber, then red. They flash when they drop and shimmer when they fill.',
+      "rk.meter({ label: 'Health', bind: 'hp', max: 100 })", null, m1, m2, m3, rk.row(hit, heal));
+
+    const st = rk.stats([{ label: 'Score', key: 'score', value: 1480 }, { label: 'Shields', key: 'sh', kind: 'pips', max: 5, value: 3 }, { label: 'Lap', key: 'lap', kind: 'text', value: '2/3' }]);
+    const bump = rk.button({ label: '+100', tone: 'gold', size: 'sm', onDown: () => { st._s = (st._s ?? 1480) + 100; st.set('score', st._s); st.set('sh', (st._sh = ((st._sh ?? 3) % 5) + 1)); } });
+    section('stats', 'Stats card', 'readouts', 'Small readouts side by side: numbers bump when they change, pips pop in.',
+      "rk.stats([\n  { label: 'Score', bind: 'score' },\n  { label: 'Shields', bind: 'sh', kind: 'pips', max: 5 },\n  { label: 'Lap', bind: 'lap', kind: 'text' }])", null, st, bump);
+
+    const sv = rk.slider({ key: 'throttle', label: 'Throttle', tone: 'mario' }); sv.set(0.65);
+    const sh = rk.slider({ key: 'aim', orient: 'horizontal', tone: 'sky', spring: true, rest: 0.5 }); sh.set(0.3);
+    section('sliders', 'Faders', 'analog', 'A flat fader: the filled part a solid bar, the rest a run of rounded lines. It clicks at every tenth and thunks at the ends. Spring ones snap back to rest.',
+      "rk.slider({ key: 'throttle', label: 'Throttle', tone: 'mario' })      // input.throttle = 0…1\nrk.slider({ key: 'aim', orient: 'horizontal', tone: 'sky', spring: true, rest: 0.5 })\n\n.rk-tone-mario { --rk-bg: #e52521; }   .rk-tone-sky { --rk-bg: #049cd8; }",
+      ['throttle', 'aim'], grid('sliders', sv, sh));
+
+    const tiltOn = rk.tilt({ key: 'tilt2' }); tiltOn.setOn(true);
+    section('tilt', 'Tilt', 'motion', 'Steer by tilting the phone. The switch asks for motion permission on iPhone the first time.',
+      "rk.tilt({ key: 'tilt' })   // input.tilt = -1…1 while on", ['tilt'], rk.row(cap(rk.tilt({ key: 'tilt' }), 'off'), cap(tiltOn, 'on')));
+
+    const foot = document.createElement('footer');
+    foot.innerHTML = `<p class="small" style="font-weight:400">Made for <a href="index.html" style="color:inherit">emberkit</a> 〰 <span class="glow-b">tap everything ⋆:°*</span></p>
+      <p class="credit">Banner: <a href="https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" target="_blank" rel="noopener"><i>The Starry Night</i></a>, Vincent van Gogh, 1889. Public domain, via Google Arts &amp; Culture and Wikimedia Commons, pixelated for this page.</p>`;
+    g.append(foot);
+
+    /* ── try it on your phone: a QR for this page, drawn in the browser ── */
+    document.getElementById('tryBtn').addEventListener('click', () => {
+      const qr = document.getElementById('qr');
+      if (!qr.classList.contains('open')) Site.qr(qr.querySelector('.qr-code'), location.origin + location.pathname);
+      qr.classList.toggle('open');
+      remote.buzz(12);
+    });
+
+  </script>
+  <!-- page navigation (right edge, desktop): built from the article's headings -->
+  <script src="https://shuvam.xyz/blog/navigation.js"></script>
+</body>
+</html>

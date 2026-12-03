@@ -1,0 +1,178 @@
+/* emberkit accessories — the look shared by the site's pages (index.html, remotekit.html).
+   One quiet column on warm black, a pixelated painting fading in at the top, Sacramento for the emberkit name,
+   Jacquard 24 for display type and Inter for the words. Load after vendor/console.css (tokens, Font Awesome, hidden scrollbars). */
+@import url('https://fonts.googleapis.com/css2?family=Jacquard+24&family=Sacramento&family=Noto+Sans+Runic&family=Inter:wght@300;400;500&display=swap');
+
+:root {
+  --ink: rgb(8, 5, 4);
+  --soft: #c0c0c0;
+  --coral: rgb(249, 96, 96);
+  --red: #ff4545;
+  --pink: #ff3ca8;
+  --pixel: 'Jacquard 24', 'Press Start 2P', monospace;
+  --script: 'Sacramento', cursive;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+html, html body { background: var(--ink); }
+html body { overflow: auto; font-family: 'Inter', sans-serif; color: var(--soft); }
+
+/* ── banner: a painting, pixelated into an SVG, fading into the page (set --banner on .banner) ── */
+.banner {
+  position: relative; height: 26vh; min-height: 170px; overflow: hidden; animation: fade 3s linear;
+  background: var(--banner) var(--banner-pos, 50% 30%) / cover no-repeat;
+}
+.banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,5,4,1), rgba(8,5,4,0.6) 60%, rgba(8,5,4,0.3)); }
+@keyframes fade { from { opacity: 0; } }
+
+/* ── the column ── */
+.content { width: 90%; max-width: 700px; margin: 20px auto 10vh; animation: fadeIn 1.6s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } }
+/* Jacquard has one weight: a stroke in the page colour, painted over the fill, thins every pixel stroke */
+.big { margin: 0; font-family: var(--pixel); font-weight: 400; font-size: 76px; line-height: 1; color: #fff; letter-spacing: 2px; -webkit-text-stroke: 1.2px var(--ink); }
+/* the emberkit hero: the icon, the name in Sacramento under it, the pronunciation; centred */
+.hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 18px; }
+.hero-icon { display: block; width: 64px; height: 64px; max-width: 64px; max-height: 64px; }
+.brand { margin: 6px 0 0; font: 400 84px/1 var(--script); color: #fff; }
+.hero .pron { margin: 4px 0 0; }
+.pron { margin: 10px 0 18px; font-size: 18px; line-height: 28px; letter-spacing: 0.4px; font-style: italic; }
+.small { font-size: 14px; line-height: 24px; word-spacing: 1.7px; letter-spacing: 0.4px; color: var(--soft); font-weight: 300; margin: 0 0 16px; }
+.small b, .small strong { font-weight: 500; color: #e6e6e6; }
+.small code, li code, td code { font: 12.5px var(--mono); color: #e6e6e6; background: rgba(255,255,255,0.04); padding: 1px 5px; border-radius: 3px; }
+.small a, li a, td a { color: var(--coral); text-decoration-color: rgba(249,96,96,0.35); text-underline-offset: 3px; }
+.small a:hover, li a:hover, td a:hover { color: rgb(249,142,96); }
+.glow-a, .glow-b {
+  --bg-size: 400%;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c1)) 0 0 / var(--bg-size) 100%;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  animation: moveBg 8s infinite linear;
+}
+.glow-a { --c1: rgb(255, 207, 118); --c2: rgb(249, 96, 96); }
+.glow-b { --c1: rgb(255, 118, 214); --c2: rgb(101, 146, 250); }
+@keyframes moveBg { to { background-position: var(--bg-size) 0; } }
+
+/* ── buttons: the faint coral ⌘ button ── */
+html body .link-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 400 14px/28px 'Inter', sans-serif; word-spacing: 1.7px;
+  color: var(--coral); background: rgba(249,96,96,0.05); border: 1px solid rgba(249,96,96,0.08);
+  padding: 12px 22px; border-radius: 4px; cursor: pointer; text-decoration: none;
+  transition: all 0.2s ease-out;
+}
+html body .link-btn:hover { background: rgba(249,144,96,0.1); color: rgb(249,142,96); }
+html body .link-btn small { font-size: 12px; opacity: 0.6; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── QR (rendered in the browser: hot pink, 90% black) ── */
+.qr { display: none; margin: 16px 0 0; gap: 16px; align-items: flex-end; }
+.qr.open { display: flex; }
+.qr svg { width: 132px; height: 132px; flex: none; border-radius: 4px; background: var(--pink); }
+
+/* ── sections: a Jacquard heading, an API tag between rune bookends, words, a stage, code ── */
+section { margin: 70px 0 0; scroll-margin-top: 30px; }
+section h2 { margin: 0 0 6px; font-family: var(--pixel); font-weight: 400; font-size: 40px; line-height: 1; color: #fff; letter-spacing: 1px; -webkit-text-stroke: 0.35px var(--ink); }
+section h3 { margin: 28px 0 8px; font: 500 13px 'Inter', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #e6e6e6; }
+.runic { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; font: 400 13px/1 var(--mono); letter-spacing: 1.5px; color: var(--soft); }
+.runic .r, .runic .d { color: rgba(255,255,255,0.45); }
+.runic .r { font-family: 'Noto Sans Runic', 'Segoe UI Historic', sans-serif; font-size: 11px; line-height: 1; letter-spacing: 2px; }
+.runic .d { font-family: 'Inter', sans-serif; font-size: 16px; }
+.stage {
+  position: relative;
+  padding: 22px 18px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(249,96,96,0.05), transparent 70%), rgba(255,255,255,0.015);
+  border: 1px solid rgba(249,96,96,0.08);
+  border-radius: 6px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cap { font: 300 11px 'Inter', sans-serif; letter-spacing: 0.4px; color: rgba(192,192,192,0.6); text-align: center; margin-top: 8px; }
+ul.list, ol.list { margin: 0 0 16px; padding-left: 20px; font-size: 14px; line-height: 24px; font-weight: 300; color: var(--soft); }
+ul.list li, ol.list li { margin: 4px 0; }
+ul.list li::marker, ol.list li::marker { color: rgba(249,96,96,0.7); }
+
+/* tables (API reference) */
+.table { width: 100%; border-collapse: collapse; margin: 6px 0 16px; font-size: 13px; line-height: 20px; }
+.table th { text-align: left; font: 500 11px 'Inter', sans-serif; letter-spacing: 1px; text-transform: uppercase; color: rgba(192,192,192,0.6); padding: 8px 10px 8px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.table td { padding: 9px 10px 9px 0; vertical-align: top; color: var(--soft); font-weight: 300; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.table td:first-child { white-space: nowrap; }
+
+/* screenshots */
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06); }
+.shot figcaption { margin-top: 8px; font: 300 12px 'Inter', sans-serif; color: rgba(192,192,192,0.6); }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; align-items: start; }
+
+/* ── code: tints at rest; when selected everything goes dark on pink and the tint becomes opacity ── */
+pre { position: relative; margin: 12px 0 0; padding: 14px 52px 14px 16px; border-radius: 4px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 12px/1.6 var(--mono); color: var(--soft); }
+pre .nb { white-space: nowrap; }   /* a comment's // never parts from its first word */
+.t-c { color: rgba(192,192,192,0.45); font-style: italic; }
+.t-s { color: rgb(255, 207, 118); }
+.t-n { color: rgb(255, 118, 214); }
+.t-k { color: rgb(160, 186, 255); }
+.t-f { color: rgb(249, 120, 120); }
+.t-p { color: rgba(192,192,192,0.5); }
+.t-t { color: rgb(249, 120, 120); }   /* html tags */
+/* copy: a square icon button; on success just a checkmark on a red fill */
+html body .copy {
+  position: absolute; top: 8px; right: 8px;
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  font-size: 12px; line-height: 1;
+  color: var(--coral); background: rgba(249,96,96,0.05); border: 1px solid rgba(249,96,96,0.12);
+  border-radius: 4px; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s cubic-bezier(.3,1.6,.5,1);
+}
+html body .copy:hover { background: rgba(249,144,96,0.1); color: rgb(249,142,96); }
+html body .copy:active { transform: scale(0.94); }
+html body .copy.done { color: #fff; background: var(--red); border-color: var(--red); }
+
+/* ── selection: hot pink with dark ink, everywhere ── */
+::selection { background: var(--pink); color: #1a0610; -webkit-text-fill-color: #1a0610; text-shadow: none; }
+.glow-a::selection, .glow-b::selection, .glow-a *::selection, .glow-b *::selection { color: #1a0610; -webkit-text-fill-color: #1a0610; }
+pre ::selection, pre::selection { color: #1a0610; }
+pre .t-c::selection { color: rgba(26,6,16,0.5); }
+pre .t-p::selection { color: rgba(26,6,16,0.55); }
+pre .t-k::selection { color: rgba(26,6,16,0.75); }
+pre .t-s::selection, pre .t-n::selection { color: rgba(26,6,16,0.85); }
+pre .t-f::selection, pre .t-t::selection { color: #1a0610; }
+html body main, html body main * { -webkit-user-select: text; user-select: text; }
+html body main .stage, html body main .stage * { -webkit-user-select: none; user-select: none; }   /* live controls stay press-only */
+html body main .stage .readout { -webkit-user-select: text; user-select: text; }
+
+/* ── page navigation (navigation.js): the body font, one gentle ease-out curve for the blur, the widening and the
+   labels sliding in; the active and hovered entry, and its line, in red ── */
+html body .page-nav { transition: width 460ms var(--ease); }
+html body .page-nav__item { font-family: inherit; }
+html body .page-nav__text { transform: translateX(14px); filter: blur(3px);
+  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 520ms cubic-bezier(.22, 1, .36, 1), filter 420ms cubic-bezier(.22, 1, .36, 1), color 200ms ease; }
+html body .page-nav.is-expanded .page-nav__text { transform: translateX(0); filter: blur(0); }
+html body .page-nav.is-expanded .page-nav__item .page-nav__text { transition-delay: calc(var(--i, 0) * 14ms); }
+html body .page-nav__line { transition: width 460ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease, opacity 200ms ease; }
+html body .page-nav-content { transition: filter 560ms cubic-bezier(.22, 1, .36, 1); }
+html body .page-nav__item:hover, html body .page-nav__item.is-active { color: var(--red); }
+html body .page-nav__item:hover .page-nav__line, html body .page-nav__item.is-active .page-nav__line { background: var(--red); opacity: 1; }
+
+/* ── footer ── */
+footer { margin-top: 80px; }
+.credit { font-size: 12px; color: rgba(192,192,192,0.5); }
+.credit a { color: inherit; text-decoration-color: rgba(192,192,192,0.25); text-underline-offset: 3px; }
+.credit a:hover { color: var(--soft); }
+
+/* ── haptics indicator: phones feel it, desktops see it ── */
+.buzz {
+  position: fixed; right: 18px; bottom: 18px; z-index: 100;
+  font: 400 13px/20px 'Inter', sans-serif; color: var(--coral);
+  background: rgba(20,10,8,0.92); border: 1px solid rgba(249,96,96,0.18); border-radius: 4px; padding: 8px 14px;
+  opacity: 0; transform: translateY(8px); transition: opacity 0.25s, transform 0.3s cubic-bezier(.2,1.3,.4,1); pointer-events: none;
+}
+.buzz.on { opacity: 1; transform: none; }
+.buzz i { display: inline-block; margin-right: 6px; font-style: normal; }
+.buzz.on i { animation: wiggle 0.12s linear 3; }
+@keyframes wiggle { 25% { translate: -1.5px 0; } 75% { translate: 1.5px 0; } }
+
+@media (max-width: 560px) {
+  .big { font-size: 56px; }
+  .brand { font-size: 68px; }
+  section h2 { font-size: 34px; }
+  .table td:first-child { white-space: normal; }
+}

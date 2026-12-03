@@ -1,0 +1,426 @@
+/* RemoteKit — neo-pop, slightly skeuomorphic controls: chunky buttons on a coloured "edge" that sink when
+   pressed, a fine grain, inner bevels. Load after console.css + remote.css.
+   Restyle any tone by overriding its custom properties, e.g. .rk-tone-red { --rk-bg: #e0245e; }. */
+
+/* ── tones: face colour, the edge below it, text, and the inner shade ── */
+.rk-tone-blue    { --rk-bg: #2979ff; --rk-edge: #0d3b8c; --rk-fg: #e3f2fd; --rk-shade: rgba(8,40,100,0.3); }
+.rk-tone-red     { --rk-bg: #ff2d55; --rk-edge: #a80020; --rk-fg: #ffffff; --rk-shade: rgba(120,0,20,0.3); }
+.rk-tone-pink    { --rk-bg: #ff69b4; --rk-edge: #cc5490; --rk-fg: #ffffff; --rk-shade: rgba(180,50,120,0.3); }
+.rk-tone-green   { --rk-bg: #00d9a0; --rk-edge: #007a66; --rk-fg: #002e22; --rk-shade: rgba(0,100,70,0.25); }
+.rk-tone-orange  { --rk-bg: #ff9d2e; --rk-edge: #a85800; --rk-fg: #3d2000; --rk-shade: rgba(140,70,0,0.25); }
+.rk-tone-gold    { --rk-bg: #ffd368; --rk-edge: #a8741a; --rk-fg: #3a1a08; --rk-shade: rgba(140,80,0,0.25); }
+.rk-tone-cyan    { --rk-bg: #18c8e8; --rk-edge: #0a5a70; --rk-fg: #00303c; --rk-shade: rgba(0,80,100,0.3); }
+.rk-tone-violet  { --rk-bg: #7a6bff; --rk-edge: #3b2fa8; --rk-fg: #ffffff; --rk-shade: rgba(40,20,120,0.3); }
+.rk-tone-slate   { --rk-bg: #2a3048; --rk-edge: #1a1e30; --rk-fg: rgba(232,241,255,0.7); --rk-shade: rgba(0,0,0,0.3); }
+.rk-tone-white   { --rk-bg: #eef1f8; --rk-edge: #9aa3b8; --rk-fg: #1a1e30; --rk-shade: rgba(20,30,60,0.15); }
+.rk-tone-rainbow {
+  --rk-bg: linear-gradient(180deg, #5865f2 0 16.66%, #ff3ca8 16.66% 33.33%, #ffd23a 33.33% 50%, #2a8aff 50% 66.66%, #ff7a1a 66.66% 83.33%, #ff2a3a 83.33% 100%);
+  --rk-edge: #5a1a6a; --rk-fg: #fff; --rk-shade: rgba(40,0,60,0.3);
+}
+
+/* ── layout helpers ── */
+.rk-row { display: flex; gap: 8px; min-width: 0; }
+.rk-row > * { flex: 1 1 0; min-width: 0; }
+.rk-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rk-group { display: flex; gap: 0; min-width: 0; }
+.rk-group > * { flex: 1 1 0; min-width: 0; }
+/* touching buttons: the inner corners trimmed to a softer radius */
+.rk-group > .rk-btn:not(:last-child) { border-top-right-radius: calc(9999px / 3); border-bottom-right-radius: calc(9999px / 3); margin-right: 3px; }
+.rk-group > .rk-btn:not(:first-child) { border-top-left-radius: calc(9999px / 3); border-bottom-left-radius: calc(9999px / 3); margin-left: 3px; }
+/* in landscape, rows and filled controls stretch to the column's height */
+body.r-land [data-slot] > .rk-row > .rk-btn, body.r-land [data-slot] > .rk-group > .rk-btn,
+body.r-land [data-slot] > .rk-fill > .rk-btn, body.r-land [data-slot] > .rk-fill > .rk-ability { height: auto; min-height: 48px; }
+body.r-land [data-slot] > .rk-row, body.r-land [data-slot] > .rk-group { align-items: stretch; }
+
+/* ═════════════ Button ═════════════ */
+/* default colours at zero specificity, so any .rk-tone-* wins */
+:where(.rk-btn) { --rk-bg: #2979ff; --rk-edge: #0d3b8c; --rk-fg: #e3f2fd; --rk-shade: rgba(8,40,100,0.3); }
+.rk-btn {
+  position: relative; overflow: hidden;
+  height: var(--rk-h, 58px); min-width: 0;
+  padding: 0 16px;
+  border: none; border-radius: 9999px;
+  background: var(--rk-bg);
+  color: var(--rk-fg);
+  font-family: var(--neo-font); font-size: 18px; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), inset 0 2px 4px rgba(255,255,255,0.15), inset 0 -3px 6px var(--rk-shade);
+  transition: transform 60ms ease, box-shadow 60ms ease, background 0.2s, filter 0.2s;
+}
+.rk-btn-face { display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; position: relative; z-index: 1; }
+.rk-btn-face i { font-size: 1.15em; }
+.rk-btn.rk-tone-rainbow .rk-btn-face { text-shadow: 0 1px 0 rgba(30,0,40,0.7), 0 0 4px rgba(30,0,40,0.5); }
+/* grain */
+.rk-btn::after, .rk-ability::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 120px 120px; opacity: 0.06; mix-blend-mode: overlay;
+}
+.rk-btn.is-down, .rk-btn:active:not(:disabled) {
+  transform: translateY(var(--shadow-depth));
+  box-shadow: 0 0 0 var(--rk-edge), inset 0 2px 6px rgba(0,0,0,0.25);
+}
+.rk-btn:disabled, .rk-btn.rk-disabled { filter: grayscale(0.85) brightness(0.6); cursor: default; }
+.rk-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.rk-size-sm { --rk-h: 44px; font-size: 14px; padding: 0 14px; }
+.rk-size-md { --rk-h: 58px; }
+.rk-size-lg { --rk-h: 68px; font-size: 20px; }
+.rk-size-xl { --rk-h: min(26vh, 190px); font-size: 30px; }
+html[data-rot] .rk-size-xl { --rk-h: min(calc(var(--app-h) * 0.26), 190px); }
+
+/* ── d-pad: a 2-way pair is just a group of xl buttons; the cross is a 3×3 grid around a hub ── */
+.rk-cross {
+  --cell: min(76px, 21vw);
+  display: grid; grid-template-columns: repeat(3, var(--cell)); grid-template-rows: repeat(3, var(--cell));
+  gap: 4px; justify-content: center; align-content: center;
+  position: relative;
+}
+.rk-cross .rk-btn { --rk-h: 100%; height: 100%; padding: 0; font-size: 22px; border-radius: 18px; }
+.rk-cross [data-dir="up"] { grid-area: 1 / 2; border-radius: 22px 22px 10px 10px; align-items: flex-start; padding-top: 11%; }
+.rk-cross [data-dir="left"] { grid-area: 2 / 1; border-radius: 22px 10px 10px 22px; justify-content: flex-start; padding-left: 11%; }
+.rk-cross [data-dir="right"] { grid-area: 2 / 3; border-radius: 10px 22px 22px 10px; justify-content: flex-end; padding-right: 11%; }
+.rk-cross [data-dir="down"] { grid-area: 3 / 2; border-radius: 10px 10px 22px 22px; align-items: flex-end; padding-bottom: 11%; }
+/* the hub: a recessed squircle */
+.rk-cross-hub {
+  grid-area: 2 / 2; margin: 16%;
+  border-radius: 34%;
+  background: radial-gradient(circle at 40% 35%, #2a3550, #0d1322);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06);
+}
+/* grip grooves: two dark lines with round caps across each direction button, toward the hub */
+.rk-dir { --groove-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='30'%3E%3Cg stroke='black' stroke-opacity='0.3' stroke-width='3.2' stroke-linecap='round'%3E%3Cline x1='3' y1='3' x2='3' y2='27'/%3E%3Cline x1='13' y1='3' x2='13' y2='27'/%3E%3C/g%3E%3C/svg%3E");
+          --groove-h: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='16'%3E%3Cg stroke='black' stroke-opacity='0.3' stroke-width='3.2' stroke-linecap='round'%3E%3Cline x1='3' y1='3' x2='27' y2='3'/%3E%3Cline x1='3' y1='13' x2='27' y2='13'/%3E%3C/g%3E%3C/svg%3E"); }
+.rk-cross [data-dir="up"]    { background: var(--groove-h) center bottom 16% / 30px 16px no-repeat, var(--rk-bg); }
+.rk-cross [data-dir="down"]  { background: var(--groove-h) center top 16% / 30px 16px no-repeat, var(--rk-bg); }
+.rk-cross [data-dir="left"]  { background: var(--groove-v) right 16% center / 16px 30px no-repeat, var(--rk-bg); }
+.rk-cross [data-dir="right"] { background: var(--groove-v) left 16% center / 16px 30px no-repeat, var(--rk-bg); }
+.rk-dpad [data-dir="left"]   { background: var(--groove-v) right 18% center / 16px 30px no-repeat, var(--rk-bg); }
+.rk-dpad [data-dir="right"]  { background: var(--groove-v) left 18% center / 16px 30px no-repeat, var(--rk-bg); }
+.rk-dpad [data-dir="up"]     { background: var(--groove-h) center bottom 18% / 30px 16px no-repeat, var(--rk-bg); }
+.rk-dpad [data-dir="down"]   { background: var(--groove-h) center top 18% / 30px 16px no-repeat, var(--rk-bg); }
+body.r-land .r-controls .rk-cross { --cell: min(calc((var(--app-h) - 150px) / 3.2), 92px); align-self: center; }
+
+/* ═════════════ Stick / trackpad: a thumb tied to the centre by an elastic band ═════════════ */
+.rk-stick {
+  position: relative; overflow: hidden;
+  min-height: 190px;
+  border-radius: 26px;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1.5px) 0 0 / 16px 16px,
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, #131b2c, #0b111c);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 2px 12px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.04);
+}
+.rk-stick-xy { aspect-ratio: 1; min-height: 0; width: min(100%, 300px); align-self: center; border-radius: 50%; }
+body.r-land .r-controls .rk-stick-xy { width: auto; height: 100%; max-height: 100%; aspect-ratio: 1; }
+.rk-stick-x { min-height: 120px; }
+/* the side being pushed toward lights up */
+.rk-stick::before, .rk-stick::after { content: ''; position: absolute; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
+.rk-stick-x::before, .rk-stick-x::after { top: 0; bottom: 0; width: 40%; }
+.rk-stick-x::before { left: 0; background: linear-gradient(90deg, rgba(41,121,255,0.32), transparent); }
+.rk-stick-x::after { right: 0; background: linear-gradient(270deg, rgba(41,121,255,0.32), transparent); }
+.rk-stick-x[data-dir="-1"]::before, .rk-stick-x[data-dir="1"]::after { opacity: 1; }
+.rk-stick-y::before, .rk-stick-y::after { left: 0; right: 0; height: 40%; }
+.rk-stick-y::before { top: 0; background: linear-gradient(180deg, rgba(41,121,255,0.32), transparent); }
+.rk-stick-y::after { bottom: 0; background: linear-gradient(0deg, rgba(41,121,255,0.32), transparent); }
+.rk-stick-y[data-dir="-1"]::before, .rk-stick-y[data-dir="1"]::after { opacity: 1; }
+.rk-stick-xy::before { inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(41,121,255,0.5), inset 0 0 30px rgba(41,121,255,0.25); }
+.rk-stick-xy[data-dir="1"]::before { opacity: 1; }
+/* engraved ring + cross hairs on the joystick well */
+.rk-stick-xy::after { inset: 18%; border-radius: 50%; opacity: 1; border: 1px dashed rgba(255,255,255,0.08); }
+.rk-stick-hint { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.2s; }
+.rk-stick-hint text { font-family: var(--neo-font); font-size: 10px; letter-spacing: 2px; fill: rgba(232,241,255,0.32); }
+.rk-stick.on .rk-stick-hint { opacity: 0; }
+.rk-stick-band, .rk-stick-anchor, .rk-stick-knob { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.rk-stick-band {
+  width: var(--bl, 0px); height: 6px; margin-top: -3px;
+  transform-origin: 0 50%;
+  transform: rotate(var(--ba, 0rad)) scaleY(var(--bt, 1));
+  border-radius: 5px;
+  background: linear-gradient(180deg, #ffffff, #c9dcff);
+  box-shadow: 0 0 10px rgba(156,198,255,0.55);
+}
+.rk-stick-anchor {
+  width: 10px; height: 10px; margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.12), 0 0 10px rgba(255,255,255,0.5);
+}
+.rk-stick-knob {
+  width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  border: 5px solid #fff;
+  transform: translate(var(--ox, 0px), var(--oy, 0px));
+  will-change: transform;
+  background: radial-gradient(circle at 38% 30%, #8bbcff, #2979ff 58%, #1a4fb8);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 0 4px rgba(255,255,255,0.08);
+  transition: box-shadow 0.2s, scale 0.2s;
+}
+.rk-stick-xy .rk-stick-knob { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-width: 6px; }
+.rk-stick.on .rk-stick-knob { scale: 1.1; box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 0 5px rgba(255,255,255,0.12), 0 0 22px rgba(41,121,255,0.75); }
+
+/* ═════════════ Ability tile: icon + name, a count or timer, a drain bar ═════════════ */
+:where(.rk-ability) { --rk-bg: #18c8e8; --rk-edge: #0a5a70; --rk-fg: #00303c; --rk-shade: rgba(0,80,100,0.3); }
+.rk-ability {
+  position: relative; overflow: hidden;
+  min-width: 0; height: 58px;
+  padding: 0 8px;
+  border: none; border-radius: 10px;
+  background: var(--rk-bg); color: var(--rk-fg);
+  font-family: var(--neo-font); font-size: 14px; letter-spacing: 0.5px;
+  /* icon beside the name, the count tucked under the name */
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  grid-template-areas: "icon label" ". meta";
+  align-content: center; justify-content: center; align-items: center;
+  column-gap: 7px; row-gap: 4px;
+  cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), inset 0 2px 4px rgba(255,255,255,0.2), inset 0 -3px 6px var(--rk-shade);
+  /* a springy release; .is-down makes the press itself instant */
+  transition: transform 0.3s cubic-bezier(.3,1.5,.5,1), box-shadow 0.3s ease, background 0.25s, filter 0.25s;
+}
+.rk-ability.rk-tone-rainbow { text-shadow: 0 1px 0 rgba(30,0,40,0.7), 0 0 4px rgba(30,0,40,0.5); }
+.rk-ability.ready.is-down { transition-duration: 60ms; transform: translateY(var(--shadow-depth)); box-shadow: 0 0 0 var(--rk-edge), inset 0 2px 6px rgba(0,0,0,0.25); }
+.rk-ab-icon { grid-area: icon; width: 22px; height: 22px; font-size: 20px; text-align: center; position: relative; z-index: 1; }
+.rk-ab-text { display: contents; }
+.rk-ab-label, .rk-ab-meta { position: relative; z-index: 1; line-height: 1; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-ab-label { grid-area: label; padding-top: 0.1em; }
+.rk-ab-meta { grid-area: meta; justify-self: start; font-size: 10px; padding: 2px 6px; border-radius: 9999px; background: rgba(0,0,0,0.18); font-variant-numeric: tabular-nums; }
+.rk-drain {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: calc(var(--p, 0) * 100%);
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0 6px, rgba(255,255,255,0.15) 6px 12px);
+  pointer-events: none;
+  opacity: 0;
+}
+.rk-ability.active .rk-drain, .rk-ability.cooling .rk-drain { opacity: 1; }
+/* can't be used right now (running, recharging, or empty): only the timer or count, big and centred */
+.rk-ability.off { grid-template-columns: auto; grid-template-areas: "meta"; }
+.rk-ability.off .rk-ab-icon, .rk-ability.off .rk-ab-label { display: none; }
+.rk-ability.off .rk-ab-meta { justify-self: center; font-size: 18px; padding: 0; background: none; letter-spacing: 1px; }
+/* recharging / empty: greyed, the bar refilling */
+.rk-ability.cooling, .rk-ability.empty {
+  --rk-edge: #1a1e30;
+  background: #2a3048; color: rgba(232,241,255,0.55); text-shadow: none;
+  box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), inset 0 2px 4px rgba(255,255,255,0.06), inset 0 -3px 6px rgba(0,0,0,0.3);
+}
+.rk-ability.cooling .rk-drain { background: repeating-linear-gradient(45deg, rgba(255,211,104,0.28) 0 6px, rgba(255,211,104,0.12) 6px 12px); }
+/* running: it sinks into the panel and stays down, a glow breathing inside it, until the effect is spent */
+.rk-ability.active {
+  filter: brightness(1.15) saturate(0.85);
+  transform: translateY(var(--shadow-depth));
+  box-shadow: 0 0 0 var(--rk-edge), inset 0 3px 8px rgba(0,0,0,0.35);
+  animation: rkBreathe 0.5s 0.3s ease-in-out infinite alternate;
+}
+.rk-ability.active.ending { animation-duration: 0.18s; }
+@keyframes rkBreathe {
+  from { box-shadow: 0 0 0 var(--rk-edge), inset 0 3px 8px rgba(0,0,0,0.35), inset 0 0 0 rgba(255,255,255,0); }
+  to   { box-shadow: 0 0 0 var(--rk-edge), inset 0 3px 8px rgba(0,0,0,0.35), inset 0 0 16px rgba(255,255,255,0.75); }
+}
+/* glow: pulses while ready (for the big, rare move) */
+.rk-ability.rk-glow.ready { animation: rkReady 1.1s ease-in-out infinite alternate; box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), 0 0 22px color-mix(in srgb, var(--rk-edge) 60%, transparent), inset 0 2px 4px rgba(255,255,255,0.35), inset 0 -3px 6px var(--rk-shade); }
+@keyframes rkReady { to { filter: brightness(1.12) saturate(1.2); } }
+/* a sheen crossing rainbow tiles while ready */
+.rk-ability.rk-tone-rainbow::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none;
+  background: linear-gradient(100deg, transparent 15%, rgba(255,255,255,0.45) 50%, transparent 85%);
+  transform: translateX(-120%); opacity: 0;
+}
+.rk-ability.rk-tone-rainbow.ready::after { opacity: 1; animation: rkSheen 1.6s linear infinite; }
+@keyframes rkSheen { from { transform: translateX(-120%); } to { transform: translateX(220%); } }
+/* a row of tiles reads as one card: outer bottom corners rounder */
+.rk-row > .rk-ability:first-child { border-bottom-left-radius: 22px; }
+.rk-row > .rk-ability:last-child { border-bottom-right-radius: 22px; }
+/* tall tiles in landscape: icon, name and count stacked */
+body.r-land .r-controls .rk-ability { height: auto; min-height: 56px; border-radius: 18px; grid-template-columns: minmax(0, auto); grid-template-areas: "icon" "label" "meta"; justify-items: center; row-gap: 6px; }
+body.r-land .r-controls .rk-ability .rk-ab-meta { justify-self: center; }
+body.r-land .r-controls .rk-ability.off { grid-template-areas: "meta"; }
+@media (max-width: 360px) { .rk-ab-icon { display: none; } }
+
+/* ═════════════ Meter (health, fuel, charge) ═════════════ */
+.rk-meter { transition: filter 0.1s; }
+.rk-meter.hit { animation: rkHit 0.35s ease; }
+@keyframes rkHit {
+  20% { filter: brightness(1.8) saturate(2) drop-shadow(0 0 12px rgba(255,230,0,0.7)); }
+  50% { filter: brightness(1.3) saturate(1.4); }
+}
+.rk-meter-row { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 8px; }
+.rk-meter-label { font-family: var(--neo-font); font-size: 14px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+.rk-meter-label i { font-size: 13px; opacity: 0.7; }
+.rk-meter-val { font-family: var(--neo-font); font-size: 14px; color: var(--fg); letter-spacing: 1px; transition: color 0.3s; }
+.rk-meter-val.low { color: #ff1744; }
+.rk-meter-track { width: 100%; padding: 6px; background: rgba(0,0,0,0.25); border-radius: 8px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.25); }
+.rk-meter-bar {
+  height: 18px; width: 100%;
+  border-radius: 6px;
+  background-image: linear-gradient(45deg, rgba(255,255,255,0.12) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.12) 75%, transparent 75%, transparent);
+  background-size: 24px 24px;
+  background-color: var(--accent);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.4);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.rk-meter-bar.warn { background-color: #fca311; }
+.rk-meter-bar.crit { background-color: #ee303c; }
+.rk-meter-bar.rise { animation: rkRainbow 1s linear infinite; }
+@keyframes rkRainbow {
+  0% { background-image: linear-gradient(to right, #4cd964, #5ac8fa, #007aff, #7dc8e8, #5856d6, #ff2d55); }
+  20% { background-image: linear-gradient(to right, #5ac8fa, #007aff, #7dc8e8, #5856d6, #ff2d55, #4cd964); }
+  40% { background-image: linear-gradient(to right, #007aff, #7dc8e8, #5856d6, #ff2d55, #4cd964, #5ac8fa); }
+  60% { background-image: linear-gradient(to right, #7dc8e8, #5856d6, #ff2d55, #4cd964, #5ac8fa, #007aff); }
+  100% { background-image: linear-gradient(to right, #5856d6, #ff2d55, #4cd964, #5ac8fa, #007aff, #7dc8e8); }
+}
+body.r-land .r-controls .rk-meter-row { padding: 0 4px 5px; }
+body.r-land .r-controls .rk-meter-label, body.r-land .r-controls .rk-meter-val { font-size: 11px; }
+body.r-land .r-controls .rk-meter-track { padding: 4px; }
+body.r-land .r-controls .rk-meter-bar { height: 10px; border-radius: 4px; }
+
+/* ═════════════ Stats card ═════════════ */
+.rk-stats {
+  display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  background: rgba(20,30,50,0.9);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 22px 22px 10px 10px;
+  position: relative; overflow: hidden;
+}
+.rk-stats::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 40%); }
+.rk-stat { padding: 10px 12px 11px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rk-stat + .rk-stat { border-left: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
+.rk-stat-label { font-family: var(--neo-font); font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-stat-val { font-family: var(--neo-font); font-size: 20px; line-height: 1; letter-spacing: 1px; min-height: 20px; transition: transform 0.15s ease; transform-origin: left center; }
+.rk-kind-number { color: var(--gold); text-shadow: 0 2px 0 #74380f; }
+.rk-kind-text { color: var(--fg); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-stat-val.bump { animation: rkBump 0.18s ease; }
+@keyframes rkBump { 50% { transform: scale(1.18); } }
+.rk-kind-pips { display: flex; gap: 3px; align-items: flex-end; }
+.rk-kind-pips i { width: 8px; height: 18px; border-radius: 2px; background: rgba(255,255,255,0.12); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.3); }
+.rk-kind-pips i.on { background: #18f0a0; box-shadow: 0 0 6px rgba(24,240,160,0.6), inset 0 -3px 0 rgba(0,90,60,0.5); }
+.rk-kind-pips i.pop { animation: rPop 0.45s cubic-bezier(.3,1.6,.5,1); }
+body.r-land .r-controls .rk-stats { border-radius: 16px; }
+body.r-land .r-controls .rk-stat { padding: 7px 10px 8px; gap: 4px; }
+body.r-land .r-controls .rk-stat-label { font-size: 8px; }
+body.r-land .r-controls .rk-stat-val { font-size: 16px; min-height: 16px; }
+body.r-land .r-controls .rk-kind-pips i { height: 14px; width: 6px; }
+@media (max-height: 640px) {
+  .rk-stat { padding: 6px 8px; gap: 3px; }
+  .rk-stat-label { font-size: 8px; }
+  .rk-stat-val { font-size: 16px; }
+  .rk-ability { height: 46px; font-size: 13px; }
+}
+
+/* ═════════════ Slider: a flat fader. A solid filled bar, the unfilled rest drawn as parallel rounded lines, and a
+   tone-coloured knob with a white border ═════════════ */
+:where(.rk-slider) { --rk-bg: #ffd368; --rk-line: rgba(232,241,255,0.22); }
+.rk-slider { display: flex; flex-direction: column; align-items: center; gap: 8px; touch-action: none; -webkit-user-select: none; user-select: none; min-height: 0; }
+.rk-slider-label { font-family: var(--neo-font); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+.rk-slider-track { position: relative; flex: 1 1 auto; }
+.rk-vert .rk-slider-track { width: 40px; min-height: 180px; height: 100%; }
+.rk-horz { flex-direction: row; }
+.rk-horz .rk-slider-track { height: 40px; width: 100%; min-width: 180px; }
+/* the unfilled part: 2px lines with round caps. The stack spans the whole track and never moves; the part under the
+   fill is clipped away, so moving the knob only reveals or hides lines */
+.rk-slider-track::before { content: ''; position: absolute; pointer-events: none; }
+.rk-vert .rk-slider-track::before {
+  left: 50%; width: 22px; margin-left: -11px;
+  top: 16px; bottom: 16px; clip-path: inset(0 0 calc(100% * var(--v, 0)) 0);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='8'%3E%3Cline x1='2' y1='4' x2='20' y2='4' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center bottom / 22px 8px repeat-y;
+  opacity: 0.22;
+}
+.rk-horz .rk-slider-track::before {
+  top: 50%; height: 22px; margin-top: -11px;
+  left: 16px; right: 16px; clip-path: inset(0 0 0 calc(100% * var(--v, 0)));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='22'%3E%3Cline x1='4' y1='2' x2='4' y2='20' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") left center / 8px 22px repeat-x;
+  opacity: 0.22;
+}
+/* the filled part: a solid bar in the tone, faintly raised by an inset bevel (lit edge, shaded edge) */
+.rk-slider-fill { position: absolute; border-radius: 9999px; background: var(--rk-bg); }
+/* as thick as the stack of lines (22px), faintly raised by a crisp inset bevel */
+.rk-vert .rk-slider-fill { left: 50%; bottom: 16px; width: 22px; margin-left: -11px; height: calc((100% - 32px) * var(--v, 0));
+  box-shadow: inset 2px 0 0 rgba(255,255,255,0.3), inset -2px 0 0 rgba(0,0,0,0.18); }
+.rk-horz .rk-slider-fill { top: 50%; left: 16px; height: 22px; margin-top: -11px; width: calc((100% - 32px) * var(--v, 0));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.18); }
+.rk-slider-ticks { display: none; }
+/* the knob: a round, flat tone with a thick white border, a slight inset and a slight crisp drop shadow */
+.rk-slider-cap {
+  position: absolute;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--rk-bg);
+  border: 5px solid #fff;
+  box-shadow: inset 0 2px 0 rgba(0,0,0,0.16), 0 2px 0 rgba(0,0,0,0.35);
+  transition: scale 0.15s;
+}
+.rk-vert .rk-slider-cap { left: 50%; margin-left: -17px; bottom: calc(16px + (100% - 32px) * var(--v, 0) - 17px); }
+.rk-horz .rk-slider-cap { top: 50%; margin-top: -17px; left: calc(16px + (100% - 32px) * var(--v, 0) - 17px); }
+.rk-slider.on .rk-slider-cap { scale: 1.06; }
+
+/* ═════════════ Face buttons: four large round buttons in a tight diamond; each diagonal pair (left + top,
+   bottom + right) sits in a faintly lighter recessed envelope, like a classic pad ═════════════ */
+.rk-face {
+  --cell: min(64px, 17vw);                 /* centre-to-centre step */
+  --btn: calc(var(--cell) * 1.28);         /* button diameter: big, with a ~8px gap along each diagonal */
+  --S: calc(var(--cell) * 2 + var(--btn));
+  --q: calc((var(--btn) + var(--S)) / 4);  /* each envelope's centre */
+  position: relative; flex: none; width: var(--S); height: var(--S); margin: 0 auto; align-self: center; justify-self: center;
+}
+.rk-face::before, .rk-face::after {
+  content: ''; position: absolute;
+  width: calc(var(--cell) * 1.4142 + var(--btn) + 10px); height: calc(var(--btn) + 10px);   /* 5px around both buttons */
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.045);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), inset 0 -1px 0 rgba(255,255,255,0.05);
+  transform: translate(-50%, -50%) rotate(-45deg);
+  pointer-events: none;
+}
+.rk-face::before { left: var(--q); top: var(--q); }
+.rk-face::after { left: calc(var(--S) - var(--q)); top: calc(var(--S) - var(--q)); }
+.rk-face .rk-btn.rk-round { position: absolute; z-index: 1; --rk-h: var(--btn); width: var(--btn); height: var(--btn); padding: 0; border-radius: 50%; font-size: 24px;
+  box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), inset 0 -3px 6px var(--rk-shade); }
+.rk-face .rk-btn.rk-round.is-down { box-shadow: 0 0 0 var(--rk-edge), inset 0 2px 6px rgba(0,0,0,0.25); }
+.rk-face .rk-btn.rk-round[aria-pressed="true"]:not(.is-down) { box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), inset 0 -3px 6px var(--rk-shade); }
+.rk-face [data-pos="top"]    { left: calc(50% - var(--btn) / 2); top: 0; }
+.rk-face [data-pos="left"]   { left: 0; top: calc(50% - var(--btn) / 2); }
+.rk-face [data-pos="right"]  { right: 0; top: calc(50% - var(--btn) / 2); }
+.rk-face [data-pos="bottom"] { left: calc(50% - var(--btn) / 2); bottom: 0; }
+body.r-land .r-controls .rk-face { --cell: min(calc((var(--app-h) - 150px) / 3.4), 72px); }
+.rk-round.rk-size-round { --rk-h: 64px; width: 64px; padding: 0; border-radius: 50%; }
+
+/* ═════════════ Toggle (a button with toggle:): latched in while on ═════════════ */
+.rk-btn.is-on { filter: saturate(1.1); }
+.rk-btn[aria-pressed="true"]:not(.is-down) { box-shadow: 0 var(--shadow-depth) 0 var(--rk-edge), 0 0 18px color-mix(in srgb, var(--rk-bg, #fff) 45%, transparent), inset 0 2px 4px rgba(255,255,255,0.15), inset 0 -3px 6px var(--rk-shade); }
+.rk-btn.held:not(.is-down) { transform: translateY(var(--shadow-depth)); box-shadow: 0 0 0 var(--rk-edge), inset 0 2px 6px rgba(0,0,0,0.25); }
+
+/* ═════════════ Juice: every press flashes, squashes and springs back ═════════════ */
+/* a soft light bursting from the centre of whatever was pressed */
+.rk-pop { position: relative; }
+.rk-btn.rk-pop::before, .rk-ability.rk-pop::after, .rk-stick.rk-pop .rk-stick-anchor::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.55), rgba(255,255,255,0) 65%);
+  animation: rkFlash 0.38s ease-out both;
+}
+.rk-ability.rk-tone-rainbow.rk-pop::after { transform: none; width: auto; opacity: 1; }
+@keyframes rkFlash { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.25); } }
+/* the face squashes into the press, then springs back past its rest and settles */
+.rk-btn .rk-btn-face, .rk-btn > i { transition: transform 0.35s cubic-bezier(.3,1.8,.5,1); }
+.rk-btn.is-down .rk-btn-face, .rk-btn.is-down > i { transform: scale(0.9, 0.86); transition-duration: 50ms; }
+.rk-btn { transition: transform 0.32s cubic-bezier(.3,1.6,.5,1), box-shadow 0.2s ease, background 0.2s, filter 0.2s; }
+.rk-btn.is-down { transition-duration: 50ms; }
+.rk-btn.rk-pop:not(.is-down) { animation: rkSpring 0.4s cubic-bezier(.3,1.6,.5,1); }
+@keyframes rkSpring { 40% { scale: 1.035 0.97; } 70% { scale: 0.99 1.015; } }
+/* abilities that can't fire yet shake their head */
+.rk-ability.deny { animation: rkDeny 0.32s ease; }
+@keyframes rkDeny { 20% { translate: -5px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+/* the stick's anchor rings out when grabbed */
+.rk-stick-anchor::after { border-radius: 50%; inset: -14px; }
+/* the fader cap clicks down when grabbed */
+.rk-slider.rk-pop .rk-slider-cap { animation: rkCap 0.3s cubic-bezier(.3,1.6,.5,1); }
+@keyframes rkCap { 30% { scale: 1.14; } }
+/* landscape: stretched pills become rounded slabs instead of blobs */
+body.r-land [data-slot] > .rk-row > .rk-btn, body.r-land [data-slot] > .rk-group > .rk-btn, body.r-land [data-slot] > .rk-fill > .rk-btn { border-radius: 26px; }
+body.r-land [data-slot] > .rk-group > .rk-btn:not(:last-child) { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+body.r-land [data-slot] > .rk-group > .rk-btn:not(:first-child) { border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .rk-pop::before, .rk-pop::after { display: none; } }

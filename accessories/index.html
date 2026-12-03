@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>emberkit ⎯ couch multiplayer for any web game</title>
+  <meta name="description" content="Turn any web game into a couch-multiplayer game with phones as remotes. Room relay, big-screen lobby, phone remote shell and RemoteKit controls." />
+  <link rel="icon" href="assets/emberkit.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="vendor/console.css" />
+  <link rel="stylesheet" href="site.css" />
+  <style>
+    .banner { --banner: url('assets/starry-night.svg'); --banner-pos: 30% 62%; }
+    .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 10px; margin: 6px 0 18px; }
+    .flow > div { padding: 14px 12px; border: 1px solid rgba(249,96,96,0.1); border-radius: 6px; background: rgba(255,255,255,0.015); text-align: center; }
+    .flow b { display: block; font: 400 22px/1 var(--pixel); color: #fff; margin-bottom: 6px; }
+    .flow span { font-size: 12px; line-height: 18px; font-weight: 300; }
+    .flow i { color: rgba(249,96,96,0.6); }
+    @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } .flow i { transform: rotate(90deg); justify-self: center; } }
+    .size { opacity: 0.6; font-size: 12px; }
+    textarea[data-code] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="banner" role="img" aria-label="The Starry Night, by Vincent van Gogh"></div>
+
+  <main><article class="content">
+    <header class="hero">
+      <img class="hero-icon" src="assets/emberkit.svg" alt="" width="64" height="64" />
+      <h1 class="brand">emberkit</h1>
+      <p class="pron glow-a">/ˈɛm·bər·kɪt/</p>
+    </header>
+    <p class="small">(Noun) The exoskeleton you bolt onto a web game so a whole room can play it — the game on the big screen, a QR code to join, <b>every phone a controller</b>, and the lobby, rules, leaderboard and haptics already built. You bring the game; emberkit brings the couch.</p>
+    <div class="actions">
+      <a class="link-btn" id="download" href="sdk.zip" download="emberkit-sdk.zip"><i class="fa-solid fa-download"></i> Download the SDK <small class="size" id="zipSize"></small></a>
+      <a class="link-btn" href="remotekit.html"><i class="fa-solid fa-gamepad"></i> RemoteKit gallery</a>
+    </div>
+
+    <section id="quick-start" data-tag="npm start">
+      <h2>Quick start</h2>
+      <p class="small">Unzip, install and run. Open the big screen on a TV or laptop, then scan its QR code with phones on the same Wi-Fi. The example game, <i>Orb Dash</i>, is ready to play.</p>
+      <pre data-code="sh">
+        cd sdk
+        npm install
+        npm start          # http://localhost:3000 on the big screen
+      </pre>
+      <table class="table">
+        <tr><th>Env var</th><th>Default</th><th></th></tr>
+        <tr><td><code>PORT</code></td><td>3000</td><td></td></tr>
+        <tr><td><code>MAX_PLAYERS</code></td><td>8</td><td>Phones per room</td></tr>
+        <tr><td><code>GAME_DIR</code></td><td><code>public</code></td><td>Where your game lives, e.g. <code>dist</code> for a bundled build</td></tr>
+      </table>
+    </section>
+
+    <section id="how" data-tag="big screen ⇄ relay ⇄ phones">
+      <h2>How it fits together</h2>
+      <div class="flow">
+        <div><b>Big screen</b><span>your game + <code>Console.host()</code>: lobby, QR, rules, leaderboard</span></div>
+        <i class="fa-solid fa-arrows-left-right"></i>
+        <div><b>Relay</b><span><code>server.js</code>: rooms, seats, reconnects — knows nothing about your game</span></div>
+        <i class="fa-solid fa-arrows-left-right"></i>
+        <div><b>Phones</b><span><code>Console.remote()</code> + RemoteKit: join, callsign, controls, haptics</span></div>
+      </div>
+      <p class="small">Phones send what's held (<code>input</code>) and what's tapped (<code>action</code>); the game reads <code>player.input</code> every frame and pushes each player's HUD back with <code>host.setState()</code>. Start, pause and game over are shared phases every phone stays in sync with.</p>
+    </section>
+
+    <section id="plug-in" data-tag="four steps">
+      <h2>Plug in a game</h2>
+      <p class="small"><b>1.</b> Put the game in <code>sdk/public/</code> as <code>index.html</code> plus its assets. <b>2.</b> List its controls once, in <code>public/controls.js</code>:</p>
+      <pre data-code="js">
+        window.CONTROLS = Console.defineControls({
+          move: { type: 'dpad', axes: 'x', keys: { left: 'ArrowLeft', right: 'ArrowRight' } },
+          fire: { type: 'hold', key: ' ', label: 'Fire', icon: 'crosshairs', tone: 'red' },
+          jump: { type: 'tap', key: 'ArrowUp', label: 'Jump', icon: 'arrow-up', tone: 'green', cooldown: 1200 },
+        });
+      </pre>
+      <p class="small"><b>3.</b> On the big screen, the hook presses the game's own keys, so a keyboard game needs no changes (or use <code>mode: 'player'</code> for one avatar per phone):</p>
+      <textarea data-code="html">
+        <link rel="stylesheet" href="/sdk/console.css" />
+        <link rel="stylesheet" href="/sdk/host.css" />
+        <script src="/sdk/identity.js"></script>
+        <script src="/sdk/foley.js"></script>
+        <script src="/sdk/host.js"></script>
+        <script src="/sdk/controls.js"></script>
+        <script src="/controls.js"></script>
+        <script>
+          const host = Console.host({ title: 'My Game', rules: { goal: 'Get the most points.' } });
+          Console.controlHook(host, CONTROLS);
+          host.on('start', () => Game.start());
+          Game.onGameOver = () => host.end();
+        </script>
+      </textarea>
+      <p class="small"><b>4.</b> On the phone, <code>public/remote.html</code> builds the whole remote from the same table:</p>
+      <textarea data-code="html">
+        <link rel="stylesheet" href="/sdk/console.css" />
+        <link rel="stylesheet" href="/sdk/remote.css" />
+        <link rel="stylesheet" href="/sdk/remotekit/remotekit.css" />
+        <div id="controls"></div>
+        <script src="/sdk/identity.js"></script>
+        <script src="/sdk/remote.js"></script>
+        <script src="/sdk/controls.js"></script>
+        <script src="/sdk/remotekit/remotekit.js"></script>
+        <script src="/controls.js"></script>
+        <script>
+          const remote = Console.remote({ title: 'My Game' });
+          RemoteKit(remote).auto(CONTROLS, { hud: [] });
+        </script>
+      </textarea>
+    </section>
+
+    <section id="agents" data-tag="AGENTS.md">
+      <h2>One prompt</h2>
+      <p class="small"><code>sdk/AGENTS.md</code> walks a coding agent through it end to end: find every control trigger in the game, write the table, wire both ends, map start / pause / game over, fill the rules and leaderboard, and verify with two phones. Open the <code>sdk</code> folder in your agent and paste:</p>
+      <pre data-code="sh">
+        Plug the game in ./my-game into emberkit following AGENTS.md.
+      </pre>
+    </section>
+
+    <section id="big-screen" data-tag="Console.host">
+      <h2>The big screen</h2>
+      <p class="small">The chrome builds itself around your game: round buttons top-right for the rules, the QR code and settings; a rules card whose <b>Remote</b> tab embeds the real phone remote with leader lines to every control (labels come from each control's <code>guide</code> text); a leaderboard with your columns; and a settings popover with the room, players, ping, your toggles and level carousels (mirrored onto every phone).</p>
+      <figure class="shot"><img src="assets/shots/host-intro.png" alt="The big screen lobby: QR code and rules side by side" loading="lazy" /><figcaption>The lobby: QR code and rules, side by side.</figcaption></figure>
+      <div class="shots" style="margin-top:14px">
+        <figure class="shot"><img src="assets/shots/remote-guide.png" alt="Rules, Remote tab: the live remote with labelled controls" loading="lazy" /><figcaption>Rules → Remote: the live remote, labelled.</figcaption></figure>
+        <figure class="shot"><img src="assets/shots/host-leaderboard.png" alt="Leaderboard" loading="lazy" /><figcaption>The leaderboard, ranked by your first column.</figcaption></figure>
+        <figure class="shot"><img src="assets/shots/host-settings.png" alt="Settings popover" loading="lazy" /><figcaption>Settings: room, players, ping, your options.</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="phone" data-tag="Console.remote">
+      <h2>The phone</h2>
+      <p class="small">Join by room code (auto-filled from the QR), pick a callsign — a die suggests one — and a glyph. Start / Pause stays in sync across every phone; a rotate button flips to a two-handed landscape layout with a left-handed mirror; a phone that drops gets its seat back; and at game over each player gets their own result card.</p>
+      <div class="shots">
+        <figure class="shot"><img src="assets/shots/remote-callsign.png" alt="Callsign screen" loading="lazy" /><figcaption>Callsign + glyph</figcaption></figure>
+        <figure class="shot"><img src="assets/shots/layout-portrait.png" alt="Portrait remote" loading="lazy" /><figcaption>Controls</figcaption></figure>
+        <figure class="shot"><img src="assets/shots/remote-over.png" alt="Game over card" loading="lazy" /><figcaption>Game over</figcaption></figure>
+      </div>
+      <figure class="shot" style="margin-top:14px"><img src="assets/shots/layout-landscape.png" alt="Landscape remote" loading="lazy" /><figcaption>Landscape: move on one side, actions on the other.</figcaption></figure>
+    </section>
+
+    <section id="remotekit" data-tag="RemoteKit(remote)">
+      <h2>RemoteKit</h2>
+      <p class="small">Chunky, slightly skeuomorphic phone controls that squash, flash and buzz under the thumb: buttons in eleven tones, a d-pad, face buttons, an elastic joystick and trackpad, recharging ability tiles, meters, a stats card, faders and tilt. Every one is live in the <a href="remotekit.html">RemoteKit gallery</a>.</p>
+      <a href="remotekit.html"><figure class="shot"><img src="assets/shots/showcase.png" alt="The RemoteKit gallery" loading="lazy" /></figure></a>
+    </section>
+
+    <section id="controls" data-tag="Console.controlHook">
+      <h2>The control hook</h2>
+      <p class="small">One table drives both ends. In <code>keyboard</code> mode (the default) remote input presses the keys you list; in <code>player</code> mode you get per-player callbacks instead.</p>
+      <table class="table">
+        <tr><th>type</th><th>On the phone</th><th>Keyboard mode</th></tr>
+        <tr><td><code>hold</code></td><td>button</td><td>holds <code>key</code> while pressed</td></tr>
+        <tr><td><code>toggle</code></td><td>latching button</td><td>holds <code>key</code> while on</td></tr>
+        <tr><td><code>tap</code></td><td>button, or an ability tile with <code>cooldown</code></td><td>taps <code>key</code></td></tr>
+        <tr><td><code>dpad</code></td><td>arrows, <code>axes: 'x' | 'y' | 'xy'</code></td><td>holds <code>keys.left / right / up / down</code></td></tr>
+        <tr><td><code>joystick</code></td><td>analog stick</td><td>holds <code>keys.*</code> past a threshold</td></tr>
+        <tr><td><code>trackpad</code></td><td>one-axis elastic pad</td><td>holds <code>keys.left / right</code> past a threshold</td></tr>
+        <tr><td><code>slider</code></td><td>fader, 0…1</td><td>— (read it in player mode)</td></tr>
+        <tr><td><code>tilt</code></td><td>tilt-to-steer switch</td><td>holds <code>keys.left / right</code> past a threshold</td></tr>
+      </table>
+      <pre data-code="js">
+        Console.controlHook(host, CONTROLS, {
+          mode: 'player',
+          move: (player, { dir, down }) => { player.data.ship[dir] = down; },   // dpad edges
+          fire: (player, down) => { player.data.ship.firing = down; },          // hold edges
+          jump: (player) => player.data.ship.jump(),                            // taps
+        });
+      </pre>
+    </section>
+
+    <section id="host-api" data-tag="host">
+      <h2>Host API</h2>
+      <p class="small"><code>Console.host({ title, rules, leaderboard, settings, theme, remoteGuide, uiSounds, introCards, remotePath, qrOrigin })</code> returns <code>host</code>:</p>
+      <table class="table">
+        <tr><th>Group</th><th>API</th></tr>
+        <tr><td>Events</td><td><code>on(type, fn)</code> — <code>join</code> <code>leave</code> <code>profile</code> <code>input</code> <code>action</code> <code>action:&lt;name&gt;</code> <code>start</code> <code>pause</code> <code>resume</code> <code>reset</code> <code>end</code> <code>phase</code> <code>message:&lt;type&gt;</code> <code>setting</code> <code>pick</code></td></tr>
+        <tr><td>State</td><td><code>players</code> (Map of <code>{ id, slot, color, name, glyph, input, state, stats, data }</code>), <code>player(id)</code>, <code>phase</code>, <code>running</code>, <code>room</code>, <code>remoteURL</code></td></tr>
+        <tr><td>Phase</td><td><code>start()</code> <code>pause()</code> <code>toggle()</code> <code>end()</code></td></tr>
+        <tr><td>To phones</td><td><code>setState(id, obj)</code> <code>stats(id, obj)</code> <code>addStat(id, key, n)</code> <code>event(id, name, data)</code> <code>toast(id, text, color)</code> <code>buzz(id, pattern)</code> <code>overlay(id, opts)</code> <code>send(id, type, data)</code> <code>broadcast(type, data)</code></td></tr>
+        <tr><td>UI</td><td><code>leaderboard.open / close / toggle()</code> <code>showQR()</code> <code>showRules()</code> <code>addToggle()</code> <code>addCarousel()</code> <code>addRow()</code> <code>setTheme()</code></td></tr>
+      </table>
+    </section>
+
+    <section id="remote-api" data-tag="remote · rk">
+      <h2>Remote API</h2>
+      <p class="small"><code>Console.remote({ title, root, identity, rotate, hand, startButton, leaderboardButton, sounds, haptics, demo })</code> returns <code>remote</code>; <code>RemoteKit(remote)</code> returns <code>rk</code>:</p>
+      <table class="table">
+        <tr><th>Group</th><th>API</th></tr>
+        <tr><td>Send</td><td><code>remote.input(key, value)</code> <code>remote.action(name, data)</code> <code>remote.send(type, data)</code></td></tr>
+        <tr><td>Listen</td><td><code>remote.on('state' | 'event' | 'event:&lt;name&gt;' | 'phase' | 'message' | 'orientation' | 'ready')</code></td></tr>
+        <tr><td>Feedback</td><td><code>remote.toast()</code> <code>remote.buzz()</code> <code>remote.overlay()</code></td></tr>
+        <tr><td>Controls</td><td><code>rk.button</code> <code>group</code> <code>dpad</code> <code>joystick</code> <code>trackpad</code> <code>stick</code> <code>ability</code> <code>meter</code> <code>stats</code> <code>slider</code> <code>face</code> <code>tilt</code></td></tr>
+        <tr><td>Layout</td><td><code>rk.layout({ hud, actions, move })</code> <code>rk.auto(CONTROLS)</code> <code>row</code> <code>col</code> <code>fill</code> <code>only</code> <code>bind</code></td></tr>
+      </table>
+    </section>
+
+    <section id="theming" data-tag="host.setTheme">
+      <h2>Theming</h2>
+      <p class="small">The big screen's round buttons, every "selected" state and the QR code take their colours from one theme; RemoteKit tones are CSS custom properties.</p>
+      <pre data-code="js">
+        host.setTheme({ start: '#7a85ff', end: '#5865f2', shadow: '#2c3160', qrDark: '#000000e6', qrLight: '#ff3ca8' });
+      </pre>
+      <pre data-code="js">
+        .rk-tone-lava { --rk-bg: #ff5e3a; --rk-edge: #7a1d00; --rk-fg: #fff; }   /* then rk.button({ tone: 'lava' }) */
+      </pre>
+    </section>
+
+    <section id="protocol" data-tag="WebSocket">
+      <h2>Protocol</h2>
+      <p class="small">You rarely need it — the SDK speaks it for you — but the relay is small enough to read in one sitting.</p>
+      <table class="table">
+        <tr><th>From → to</th><th>Message</th></tr>
+        <tr><td>any → server</td><td><code>join { room, role, playerId?, name?, glyph? }</code>, <code>ping { t }</code></td></tr>
+        <tr><td>server → game</td><td><code>player-join</code> <code>player-leave</code> <code>profile</code></td></tr>
+        <tr><td>remote → game</td><td>anything else, stamped with <code>playerId</code></td></tr>
+        <tr><td>game → remotes</td><td><code>to { data, playerId? }</code>, <code>to-each { map }</code></td></tr>
+      </table>
+    </section>
+
+    <section id="layout" data-tag="sdk/">
+      <h2>What's in the zip</h2>
+      <pre data-code="sh">
+        sdk/
+          server.js              # room relay + static server (game-agnostic)
+          sdk/                   # the infrastructure, served at /sdk
+            host.js host.css     # big screen: chrome, players, phases, leaderboard, state push
+            remote.js remote.css # phone shell
+            controls.js          # one controls table → big-screen hook + phone layout
+            remotekit/           # phone controls + docs with screenshots
+          public/                # your game (the example: Orb Dash)
+          AGENTS.md              # the step-by-step guide for coding agents
+          README.md
+      </pre>
+    </section>
+
+    <footer>
+      <p class="small" style="font-weight:400">Made for couches 〰 <span class="glow-b">one screen, every phone ⋆:°*</span></p>
+      <p class="small" style="font-weight:400">By <a href="https://twitter.com/shuvam360" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i> @shuvam360</a></p>
+      <p class="credit">Banner: <a href="https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" target="_blank" rel="noopener"><i>The Starry Night</i></a>, Vincent van Gogh, 1889. Public domain, via Google Arts &amp; Culture and Wikimedia Commons, pixelated for this page.</p>
+    </footer>
+  </article></main>
+
+  <script src="site.js"></script>
+  <script>
+    Site.upgradeSections();
+    Site.upgradeCode();
+    // the download's size, written by build.js
+    fetch('sdk.zip.json').then((r) => r.json()).then((j) => {
+      document.getElementById('zipSize').textContent = `· ${(j.bytes / 1048576).toFixed(1)} MB`;
+    }).catch(() => {});
+  </script>
+  <!-- page navigation (right edge, desktop): built from the article's headings -->
+  <script src="https://shuvam.xyz/blog/navigation.js"></script>
+</body>
+</html>

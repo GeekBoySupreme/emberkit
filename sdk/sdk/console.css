@@ -1,0 +1,226 @@
+/* emberkit SDK — shared tokens + components used by both the big screen (host.css) and the phone (remote.css).
+   Theme it by overriding the custom properties below on :root (or call host.setTheme({...}) at runtime). */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Bungee&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css');
+
+:root {
+  /* surfaces + text */
+  --bg: #0b0f14;
+  --fg: #e8f1ff;
+  --muted: #7f8ca3;
+  --accent: #5865f2;
+  --surface: rgba(15, 23, 38, 0.9);         /* cards, popovers, the drawer */
+  --surface-edge: rgba(74, 163, 255, 0.15);
+  --gold: #ffd368;                          /* scores, winners */
+  --good: #4ce8a0;
+  --warn: #ffb84a;
+  --bad: #ff6a7a;
+  /* type */
+  --retro-font: 'Press Start 2P', monospace, system-ui;
+  --neo-font: 'Bungee', Impact, sans-serif;
+  --ui-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* the chunky round buttons (top-right on the big screen) and anything "selected" */
+  --shadow-depth: 3px;
+  --top-icon-start: #7a85ff;
+  --top-icon-end: #5865f2;
+  --top-icon-shadow: #2c3160;
+  --top-icon-fg: #e7e9ff;
+  --seg-start: #8f99ff;                     /* segmented-switch thumb (derived from the above by host.setTheme) */
+  --seg-end: #6f7af5;
+  --seg-fg: #12142e;
+  --qr-banner-bg: #39ffb0;
+}
+
+* { box-sizing: border-box; }
+/* scrolling stays, scrollbars never show */
+html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.hidden { display: none; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--ui-font);
+}
+
+/* SDK buttons only: a game's own <button>s are left alone */
+.c-btn, .top-icon-btn, .qr-close, .carousel-nav, .rules-tab, .rg-rotate, .px-toggle {
+  cursor: pointer; border: none;
+  font-family: var(--neo-font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Key-value rows (settings popover, remote drawer) ── */
+.popover-inner { display: flex; flex-direction: column; gap: 0; }
+.kv-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 4px;
+  transition: all 0.2s ease;
+  cursor: default;
+}
+.kv-row:hover .kv-key,
+.kv-row:hover .kv-val { color: #fff; }
+.kv-row:hover .kv-dash::after { animation-play-state: running; }
+.kv-key {
+  font-family: var(--retro-font);
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+.kv-dash {
+  flex: 1;
+  height: 1px;
+  position: relative;
+  overflow: hidden;
+  margin: 0 4px;
+}
+.kv-dash::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 200%;
+  height: 1px;
+  background: repeating-linear-gradient(90deg,
+    color-mix(in srgb, var(--accent) 22%, transparent) 0 5px, transparent 5px 10px);
+  animation: dashScroll 4s linear infinite;
+  animation-play-state: paused;
+}
+@keyframes dashScroll { to { transform: translateX(50%); } }
+.kv-val {
+  font-family: var(--retro-font);
+  font-size: 10px;
+  color: var(--fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-align: right;
+  display: flex; align-items: center; gap: 6px;
+  transition: color 0.2s;
+}
+.c-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent) 25%, color-mix(in srgb, var(--accent) 22%, transparent) 75%, transparent);
+  margin: 14px -20px 12px;
+}
+
+/* ── a player's glyph in front of their callsign, tinted with their colour ── */
+.pilot-glyph {
+  display: inline-flex; vertical-align: -0.15em;
+  width: 1.15em; height: 1.15em; margin-right: 0.45em;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.pilot-glyph svg { width: 100%; height: 100%; }
+
+/* ── Avatar stack (players in the settings popover) ── */
+.avatar-stack { display: flex; flex-direction: row-reverse; }
+.avatar-chip {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(15,23,38,0.9);
+  margin-left: -8px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  background: #152038;
+}
+.avatar-chip:last-child { margin-left: 0; }
+.avatar-chip svg { width: 15px; height: 15px; }
+.avatar-fallback { font-family: var(--retro-font); font-size: 9px; color: var(--muted); }
+
+/* ── Pixel toggle switch: stepped corners and a knob that snaps across in frames ── */
+.px-toggle {
+  --px-clip: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  position: relative;
+  width: 56px; height: 24px; padding: 0;
+  border-radius: 0;
+  background: #3a4366;
+  clip-path: var(--px-clip);
+  font-family: var(--retro-font);
+  transition: background 0.2s steps(2), filter 0.15s;
+}
+.px-toggle::before {
+  content: ''; position: absolute; inset: 2px;
+  background: #0b1120;
+  clip-path: var(--px-clip);
+  box-shadow: inset 0 3px 0 rgba(0,0,0,0.45);
+}
+.px-toggle.on { background: var(--top-icon-shadow); }
+.px-toggle.on::before {
+  background: linear-gradient(180deg, var(--top-icon-start), var(--top-icon-end));
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.25);
+}
+.px-toggle:hover { filter: brightness(1.15); }
+.px-toggle:focus-visible { outline: 2px dashed var(--top-icon-start); outline-offset: 3px; }
+.px-toggle-label {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 0 8px;
+  font-size: 7px; letter-spacing: 1px; color: #6a7494;
+}
+.px-toggle-label::after { content: 'OFF'; }
+.px-toggle.on .px-toggle-label { justify-content: flex-start; color: var(--top-icon-fg); text-shadow: 1px 1px 0 rgba(0,0,0,0.35); }
+.px-toggle.on .px-toggle-label::after { content: 'ON'; }
+.px-toggle-knob {
+  position: absolute; z-index: 2; top: 4px; left: 4px;
+  width: 16px; height: 16px;
+  background: #aab2cc;
+  clip-path: var(--px-clip);
+  box-shadow: inset -2px -2px 0 #6a7494, inset 2px 2px 0 #e8ecf8;
+  transition: transform 0.2s steps(4), background 0.2s steps(2);
+}
+.px-toggle.on .px-toggle-knob { transform: translateX(32px); background: #ffffff; box-shadow: inset -2px -2px 0 rgba(0,0,0,0.22), inset 2px 2px 0 #ffffff; }
+.px-toggle:active .px-toggle-knob { scale: 0.85 1; }
+
+/* ── Carousel (e.g. level select): a heading that slides, arrows, and a strip of image cards ── */
+.carousel-label {
+  font-family: var(--retro-font);
+  font-size: 9px;
+  color: var(--fg);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  text-align: center;
+  width: 100%;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.carousel-label.swap { animation: labelSwap 0.38s cubic-bezier(.2,1.2,.4,1); }
+@keyframes labelSwap { from { opacity: 0; translate: calc(var(--dir, 1) * 18px) 0; filter: blur(2px); } }
+.carousel { display: flex; align-items: center; gap: 6px; }
+.carousel-nav {
+  width: 32px; height: 32px; padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  background: rgba(15,23,38,0.6);
+  color: var(--fg);
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.carousel-nav:hover { background: rgba(30,42,65,0.8); border-color: var(--accent); }
+.carousel-window { flex: 1; overflow: hidden; border-radius: 8px; position: relative; height: 160px; }
+.carousel-track { display: flex; transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1); height: 100%; }
+.carousel-item { flex: 0 0 100%; height: 100%; position: relative; cursor: pointer; }
+.carousel-item img, .carousel-item .carousel-swatch {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+.carousel-item.pixelated img { image-rendering: pixelated; }
+.carousel-item.active img, .carousel-item.active .carousel-swatch { box-shadow: inset 0 0 0 2px var(--accent); }
+.carousel-name {
+  position: absolute; bottom: 6px; left: 8px;
+  font-family: var(--retro-font);
+  font-size: 7px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

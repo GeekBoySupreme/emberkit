@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Orb Dash — Remote</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/sdk/console.css" />
+  <link rel="stylesheet" href="/sdk/remote.css" />
+  <link rel="stylesheet" href="/sdk/remotekit/remotekit.css" />
+</head>
+<body>
+  <!-- RemoteKit fills the hud / actions / move slots; the SDK adds the join screen, top bar and Start row -->
+  <div id="controls"></div>
+
+  <script src="/sdk/identity.js"></script>
+  <script src="/sdk/remote.js"></script>
+  <script src="/sdk/remotekit/remotekit.js"></script>
+  <script>
+    const remote = Console.remote({
+      title: 'Orb Dash',
+      // what the big screen's Rules → Remote tab shows
+      demo: { state: { score: 140, rank: '2/4', time: '42s', dashCd: 0 } },
+    });
+    const rk = RemoteKit(remote);
+
+    rk.layout({
+      hud: [
+        rk.stats([
+          { label: 'Score', bind: 'score', guide: 'Coins and bumps' },
+          { label: 'Rank', bind: 'rank', kind: 'text', guide: 'Your place right now' },
+          { label: 'Time', bind: 'time', kind: 'text', guide: 'Left in the round' },
+        ]),
+      ],
+      actions: [
+        rk.fill(rk.row(
+          rk.ability({ label: 'Dash', icon: 'bolt', tone: 'rainbow', action: 'dash',
+                       bind: { cooldown: 'dashCd', cooldownTotal: 2500 }, guide: 'A burst of speed. Recharges in 2.5s' }),
+          rk.button({ label: 'Honk', icon: 'bullhorn', tone: 'pink', tap: 'honk', guide: 'Say hi on the big screen' }),
+        )),
+      ],
+      move: [rk.joystick({ key: 'move', label: 'Move', guide: 'Drag to roll. Further is faster' })],
+    });
+
+    remote.on('event:coin', () => remote.buzz(10));
+  </script>
+</body>
+</html>
