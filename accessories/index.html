@@ -242,7 +242,7 @@
     Site.imageFallbacks();
     // the download's size, written by build.js
     fetch('sdk.zip.json').then((r) => r.json()).then((j) => {
-      document.getElementById('zipSize').textContent = `· ${(j.bytes / 1048576).toFixed(1)} MB`;
+      document.getElementById('zipSize').textContent = `· ${Math.round(j.bytes / 1024)} KB`;
     }).catch(() => {});
   </script>
   <!-- page navigation (right edge, desktop): built from the article's headings -->

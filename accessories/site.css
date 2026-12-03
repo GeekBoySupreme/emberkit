@@ -1,5 +1,5 @@
 /* emberkit accessories — the look shared by the site's pages (index.html, remotekit.html).
-   One quiet column on warm black, a pixelated painting fading in at the top, Sacramento for the emberkit name,
+   One quiet column on warm black, Sacramento for the emberkit name,
    Jacquard 24 for display type and Inter for the words. Load after vendor/console.css (tokens, Font Awesome, hidden scrollbars). */
 @import url('https://fonts.googleapis.com/css2?family=Jacquard+24&family=Sacramento&family=Noto+Sans+Runic&family=Inter:wght@300;400;500&display=swap');
 
@@ -16,14 +16,6 @@
 }
 html, html body { background: var(--ink); }
 html body { overflow: auto; font-family: 'Inter', sans-serif; color: var(--soft); }
-
-/* ── banner: a painting, pixelated into an SVG, fading into the page (set --banner on .banner) ── */
-.banner {
-  position: relative; height: 26vh; min-height: 170px; overflow: hidden; animation: fade 3s linear;
-  background: var(--banner) var(--banner-pos, 50% 30%) / cover no-repeat;
-}
-.banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,5,4,1), rgba(8,5,4,0.6) 60%, rgba(8,5,4,0.3)); }
-@keyframes fade { from { opacity: 0; } }
 
 /* ── the column ── */
 .content { width: 90%; max-width: 700px; margin: 20px auto 10vh; animation: fadeIn 1.6s ease-out; }
@@ -162,9 +154,6 @@ html body .page-nav__item:hover .page-nav__line, html body .page-nav__item.is-ac
 
 /* ── footer ── */
 footer { margin-top: 80px; }
-.credit { font-size: 12px; color: rgba(192,192,192,0.5); }
-.credit a { color: inherit; text-decoration-color: rgba(192,192,192,0.25); text-underline-offset: 3px; }
-.credit a:hover { color: var(--soft); }
 
 /* ── haptics indicator: phones feel it, desktops see it ── */
 .buzz {

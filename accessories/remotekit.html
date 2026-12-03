@@ -14,8 +14,11 @@
   <style>
     /* a catalog, not a remote: hide the remote shell the demo builds */
     .r-topbar, .r-join-screen, #controls { display: none !important; }
-    .banner { --banner: url('assets/starry-night.svg'); --banner-pos: 50% 28%; }
-    .back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; font-size: 13px; color: rgba(192,192,192,0.7); text-decoration: none; transition: color 0.2s; }
+    /* remote.js marks <body> as a phone remote (.remote-body, and .r-land on any landscape window, which locks
+       scrolling): this page is a document, so it scrolls and reads like index.html; the controls keep their own font */
+    html body.remote-body { overflow: auto; overflow-x: hidden; background: var(--ink); font-family: 'Inter', sans-serif; }
+    .stage { font-family: var(--neo-font); }
+    .back { display: inline-flex; align-items: center; gap: 8px; margin: 12vh 0 22px; font-size: 13px; color: rgba(192,192,192,0.7); text-decoration: none; transition: color 0.2s; }
     .back img { width: 28px; height: 28px; }
     .back span { font: 400 34px/1 var(--script); color: #fff; transition: color 0.2s; }
     .back:hover, .back:hover span { color: var(--red); }
@@ -32,7 +35,6 @@
 </head>
 <body>
   <div id="controls"></div>
-  <div class="banner" role="img" aria-label="The Starry Night, by Vincent van Gogh"></div>
 
   <main><article class="content" id="g">
     <a class="back" href="index.html">← <img src="assets/emberkit.svg" alt="" /><span>emberkit</span></a>
@@ -165,8 +167,7 @@
       "rk.tilt({ key: 'tilt' })   // input.tilt = -1…1 while on", ['tilt'], rk.row(cap(rk.tilt({ key: 'tilt' }), 'off'), cap(tiltOn, 'on')));
 
     const foot = document.createElement('footer');
-    foot.innerHTML = `<p class="small" style="font-weight:400">Made for <a href="index.html" style="color:inherit">emberkit</a> 〰 <span class="glow-b">tap everything ⋆:°*</span></p>
-      <p class="credit">Banner: <a href="https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" target="_blank" rel="noopener"><i>The Starry Night</i></a>, Vincent van Gogh, 1889. Public domain, via Google Arts &amp; Culture and Wikimedia Commons, pixelated for this page.</p>`;
+    foot.innerHTML = `<p class="small" style="font-weight:400">Made for <a href="index.html" style="color:inherit">emberkit</a> 〰 <span class="glow-b">tap everything ⋆:°*</span></p>`;
     g.append(foot);
 
     /* ── try it on your phone: a QR for this page, drawn in the browser ── */
