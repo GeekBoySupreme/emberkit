@@ -77,7 +77,7 @@ window.CONTROLS = Console.defineControls({
 | `toggle` | latching button | Holds `key` down while on |
 | `tap` | button, or an ability tile with `cooldown` | Taps `key` |
 | `dpad` | arrows (`axes: 'x' \| 'y' \| 'xy'`) | Holds `keys.left/right/up/down` |
-| `joystick` | analog stick | Holds `keys.*` past a threshold (0.35) |
+| `joystick` | analog stick, round or (`shape: 'square'`) a rounded square | Holds `keys.*` past a threshold (0.35) |
 | `trackpad` | 1-axis elastic pad | Holds `keys.left/right` (or `up/down` with `axis: 'y'`) past the threshold |
 | `slider` | fader, from 0 to 1 | None. Read it in player mode |
 | `tilt` | tilt-to-steer switch | Holds `keys.left/right` past the threshold |

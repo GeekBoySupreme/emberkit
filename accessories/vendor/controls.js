@@ -17,7 +17,8 @@
 //   toggle    a latching button             input[id] = true/false       key
 //   tap       a one-shot button             action(id)                   key (tapped), cooldown: ms → an ability tile
 //   dpad      arrows (axes 'x' | 'y' | 'xy') input[id_left] …             keys: { left, right, up, down }
-//   joystick  analog stick                  input[id] = { x, y }         keys: { left, right, up, down } (pressed past threshold)
+//   joystick  analog stick                  input[id] = { x, y }         keys: { left, right, up, down } (pressed past threshold),
+//                                                                         shape: 'circle' (default) | 'square' (rounded corners)
 //   trackpad  one-axis elastic slider       input[id] = -1…1             keys: { left, right } (or { up, down } with axis: 'y')
 //   slider    fader                         input[id] = 0…1              (no key equivalent; use mode 'player')
 //   tilt      tilt-to-steer switch          input[id] = -1…1             keys: { left, right }
@@ -136,7 +137,7 @@
           slot = slot || 'move';
           break;
         }
-        case 'joystick': node = rk.joystick({ key: c.id, ...look(c) }); slot = slot || 'move'; break;
+        case 'joystick': node = rk.joystick({ key: c.id, shape: c.shape, ...look(c) }); slot = slot || 'move'; break;
         case 'trackpad': node = rk.stick({ key: c.id, axis: c.axis || 'x', ...look(c) }); slot = slot || 'move'; break;
         case 'slider': node = rk.slider({ key: c.id, orient: c.orient, spring: c.spring, rest: c.rest, ...look(c) }); slot = slot || 'actions'; break;
         case 'tilt': node = rk.tilt({ key: c.id, ...look(c) }); slot = slot || 'hud'; break;

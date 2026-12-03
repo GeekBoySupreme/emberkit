@@ -116,8 +116,11 @@ rk.face({ buttons: [                       // top, left, right, bottom
 ![Joystick mid-drag](https://emberkit.shuvam.xyz/assets/shots/joystick.png)
 
 ```js
-rk.joystick({ key: 'move' })   // input.move = { x, y }, each -1…1, with a dead zone
+rk.joystick({ key: 'move' })                     // input.move = { x, y }, each -1…1, with a dead zone
+rk.joystick({ key: 'move', shape: 'square' })    // the same stick in a square well with rounded corners
 ```
+
+`shape` is `'circle'` (the default) or `'square'`. In `CONTROLS`, write it on the entry: `aim: { type: 'joystick', shape: 'square', … }`.
 
 The thumb is tied to the centre by an elastic band, so the further you stretch it, the stiffer it gets. You can grab anywhere on the pad, and the thumb springs back when you let go. It handles multi-touch, and it works while the page is rotated into landscape.
 

@@ -117,6 +117,8 @@ body.r-land .r-controls .rk-cross { --cell: min(calc((var(--app-h) - 150px) / 3.
 }
 .rk-stick-xy { aspect-ratio: 1; min-height: 0; width: min(100%, 300px); align-self: center; border-radius: 50%; }
 body.r-land .r-controls .rk-stick-xy { width: auto; height: 100%; max-height: 100%; aspect-ratio: 1; }
+/* shape: 'square': the same well as a square with rounded corners (its glow and engraved ring follow the corners) */
+.rk-stick-xy.rk-stick-square { border-radius: 30px; }
 .rk-stick-x { min-height: 120px; }
 /* the side being pushed toward lights up */
 .rk-stick::before, .rk-stick::after { content: ''; position: absolute; opacity: 0; transition: opacity 0.18s; pointer-events: none; }
@@ -128,10 +130,11 @@ body.r-land .r-controls .rk-stick-xy { width: auto; height: 100%; max-height: 10
 .rk-stick-y::before { top: 0; background: linear-gradient(180deg, rgba(41,121,255,0.32), transparent); }
 .rk-stick-y::after { bottom: 0; background: linear-gradient(0deg, rgba(41,121,255,0.32), transparent); }
 .rk-stick-y[data-dir="-1"]::before, .rk-stick-y[data-dir="1"]::after { opacity: 1; }
-.rk-stick-xy::before { inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(41,121,255,0.5), inset 0 0 30px rgba(41,121,255,0.25); }
+.rk-stick-xy::before { inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px rgba(41,121,255,0.5), inset 0 0 30px rgba(41,121,255,0.25); }
 .rk-stick-xy[data-dir="1"]::before { opacity: 1; }
 /* engraved ring + cross hairs on the joystick well */
 .rk-stick-xy::after { inset: 18%; border-radius: 50%; opacity: 1; border: 1px dashed rgba(255,255,255,0.08); }
+.rk-stick-square::after { border-radius: 18px; }
 .rk-stick-hint { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 0.2s; }
 .rk-stick-hint text { font-family: var(--neo-font); font-size: 10px; letter-spacing: 2px; fill: rgba(232,241,255,0.32); }
 .rk-stick.on .rk-stick-hint { opacity: 0; }

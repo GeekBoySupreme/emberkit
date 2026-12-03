@@ -153,25 +153,30 @@
 
     /* ── stick: an elastic thumb tied to the centre ──
        { key, axis: 'xy' (joystick → input[key] = { x, y }) | 'x' | 'y' (trackpad → input[key] = -1…1),
+         shape: 'circle' | 'square' (joystick only: a round well, or a square one with rounded corners),
          deadzone: 0.08, hint: 'Drag to move', guide }
        Drag anywhere on it: the thumb follows with growing resistance (further = stronger), springs back on release. */
     kit.stick = (o = {}) => {
       const axis = o.axis || 'xy', key = o.key || (axis === 'xy' ? 'stick' : 'steer'), DZ = o.deadzone ?? 0.08;
+      const square = axis === 'xy' && o.shape === 'square';
       const hintId = 'rkHint' + Math.random().toString(36).slice(2, 8);
-      const n = el(`<div class="rk-stick rk-stick-${axis}" role="slider" aria-label="${esc(o.label || 'Stick')}" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
+      const n = el(`<div class="rk-stick rk-stick-${axis}${square ? ' rk-stick-square' : ''}" role="slider" aria-label="${esc(o.label || 'Stick')}" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
         <svg class="rk-stick-hint" aria-hidden="true"><path id="${hintId}" fill="none"/><text text-anchor="middle"><textPath href="#${hintId}" startOffset="50%">${esc(String(o.hint ?? (axis === 'xy' ? 'Drag to move' : 'Drag to steer')).toUpperCase())}</textPath></text></svg>
         <span class="rk-stick-band" aria-hidden="true"></span><span class="rk-stick-anchor" aria-hidden="true"></span><span class="rk-stick-knob" aria-hidden="true"></span>
       </div>`);
       noMenu(n);
-      // the hint is set on a curve 4px inside the edge: the lower arc of the joystick's circle, or (trackpad) down the
-      // left side, around the bottom-left corner and along the bottom, centred on the corner
+      // the hint is set on a curve 4px inside the edge: the lower arc of the joystick's circle, along the bottom edge of
+      // a square joystick, or (trackpad) down the left side, around the bottom-left corner and along the bottom,
+      // centred on the corner
       const hintPath = n.querySelector('.rk-stick-hint path'), hintSvg = n.querySelector('.rk-stick-hint');
       function layoutHint() {
         const w = n.clientWidth, h = n.clientHeight;
         if (!w || !h) return;
         hintSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         const o = 4 + 1.5;   // 4px gap to the edge, plus the space below the caps' baseline
-        if (axis === 'xy') {
+        if (square) {
+          hintPath.setAttribute('d', `M ${o} ${h - o} L ${w - o} ${h - o}`);
+        } else if (axis === 'xy') {
           const r = Math.min(w, h) / 2 - o, cx = w / 2, cy = h / 2;
           hintPath.setAttribute('d', `M ${cx - r} ${cy} A ${r} ${r} 0 0 0 ${cx + r} ${cy}`);
         } else {
