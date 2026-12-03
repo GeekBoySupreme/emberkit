@@ -10,7 +10,7 @@ You bring the game. emberkit supplies everything around it:
 - the phone shell: join, callsign, Start/Pause, landscape mode and haptics;
 - **RemoteKit**, a box of chunky, skeuomorphic phone controls.
 
-![The big screen: QR code and rules](docs/assets/host-intro.png)
+![The big screen: QR code and rules](https://emberkit.shuvam.xyz/assets/shots/host-intro.png)
 
 ## Quick start
 
@@ -98,9 +98,9 @@ For true multiplayer, use `mode: 'player'`. Each phone becomes a `player` with i
 
 | | |
 | --- | --- |
-| ![Rules → Remote: the live remote with labelled controls](sdk/remotekit/assets/remote-guide.png) | **Rules card with a Remote tab.** It embeds the real remote, scaled into a phone frame, with leader lines to every control and a portrait/landscape flip. The labels come from each control's `guide` text, so you never maintain this by hand. |
-| ![Leaderboard](docs/assets/host-leaderboard.png) | **Leaderboard.** You declare the columns, and it ranks by the first one. It shows a live, paused or over status, keeps players who left, and can be opened from any phone while the game is paused or over. |
-| ![Settings popover](docs/assets/host-settings.png) | **Settings popover.** Shows the room, the players (as glyph avatars) and ping, plus your own toggles and image carousels. Carousels are mirrored into every phone's settings drawer, so players can pick the level from their phone. |
+| ![Rules → Remote: the live remote with labelled controls](https://emberkit.shuvam.xyz/assets/shots/remote-guide.png) | **Rules card with a Remote tab.** It embeds the real remote, scaled into a phone frame, with leader lines to every control and a portrait/landscape flip. The labels come from each control's `guide` text, so you never maintain this by hand. |
+| ![Leaderboard](https://emberkit.shuvam.xyz/assets/shots/host-leaderboard.png) | **Leaderboard.** You declare the columns, and it ranks by the first one. It shows a live, paused or over status, keeps players who left, and can be opened from any phone while the game is paused or over. |
+| ![Settings popover](https://emberkit.shuvam.xyz/assets/shots/host-settings.png) | **Settings popover.** Shows the room, the players (as glyph avatars) and ping, plus your own toggles and image carousels. Carousels are mirrored into every phone's settings drawer, so players can pick the level from their phone. |
 
 The top-right buttons (rules, QR, settings) and every "selected" state take their colours from one theme: `host.setTheme({ start, end, shadow })`. The QR code itself is themeable too: `host.setTheme({ qrDark: '#000000e6', qrLight: '#ff3ca8' })`. The chrome's clicks are synthesised foley (paper, camera shutter, ratchet, split-flap), and players can switch them off in settings.
 
@@ -108,7 +108,7 @@ The top-right buttons (rules, QR, settings) and every "selected" state take thei
 
 | Callsign | Controls | Game over |
 | --- | --- | --- |
-| ![Callsign screen](docs/assets/remote-callsign.png) | ![Portrait remote](sdk/remotekit/assets/layout-portrait.png) | ![Result card](docs/assets/remote-over.png) |
+| ![Callsign screen](https://emberkit.shuvam.xyz/assets/shots/remote-callsign.png) | ![Portrait remote](https://emberkit.shuvam.xyz/assets/shots/layout-portrait.png) | ![Result card](https://emberkit.shuvam.xyz/assets/shots/remote-over.png) |
 
 - **Joining:** the phone joins by room code with an auto-fill from the QR code. A friendly error shake covers a wrong code or a full room, and a dropped phone gets its seat back.
 - **Identity:** players pick a callsign (with a 3D dice roll for suggestions) and one of 24 glyphs. Their colour is assigned by seat.
@@ -118,7 +118,7 @@ The top-right buttons (rules, QR, settings) and every "selected" state take thei
 
 ### RemoteKit
 
-![RemoteKit showcase](sdk/remotekit/assets/showcase.png)
+![RemoteKit showcase](https://emberkit.shuvam.xyz/assets/shots/showcase.png)
 
 RemoteKit covers buttons in 11 tones, hold/tap/toggle modes, a two-way or cross d-pad, A/B/X/Y face buttons, an elastic joystick and trackpad, recharging ability tiles, meters, stats cards, flat faders and tilt steering. Every control squashes, flashes and gives a haptic tick: the Vibration API on Android, and a system tick on iOS 18+.
 
@@ -135,7 +135,7 @@ sdk/                    the infrastructure, served at /sdk
   console.css           shared tokens and components
   identity.js           callsigns, glyphs, player colours
   foley.js              UI sounds
-  remotekit/            phone controls, their docs, the showcase page and screenshots
+  remotekit/            phone controls and their docs
 public/                 your game (the example: Orb Dash)
   index.html game.js    big screen
   remote.html           phone

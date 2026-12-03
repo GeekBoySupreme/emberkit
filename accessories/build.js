@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Rebuilds the static site's generated parts from ../sdk, so the site never drifts from the SDK:
 //   vendor/      the SDK runtime the pages load (console.css, remote.css, identity.js, remote.js, controls.js, remotekit/)
-//   assets/shots the screenshots the docs page shows (from sdk/docs/assets and sdk/sdk/remotekit/assets)
 //   sdk.zip      the download: the whole sdk/ folder, without node_modules or .DS_Store
 // Run from anywhere:  node accessories/build.js
 const fs = require('fs');
@@ -20,19 +19,14 @@ const VENDOR = ['console.css', 'remote.css', 'host.css', 'identity.js', 'remote.
 fs.rmSync(path.join(SITE, 'vendor'), { recursive: true, force: true });
 for (const f of VENDOR) copy(path.join(LIB, f), path.join(SITE, 'vendor', f));
 
-// 2. screenshots for the docs page
-const SHOTS = path.join(SITE, 'assets', 'shots');
-fs.rmSync(SHOTS, { recursive: true, force: true });
-for (const dir of [path.join(SDK, 'docs', 'assets'), path.join(LIB, 'remotekit', 'assets')]) {
-  if (!fs.existsSync(dir)) continue;
-  for (const f of fs.readdirSync(dir)) if (/\.(png|jpe?g|svg|webp)$/i.test(f)) copy(path.join(dir, f), path.join(SHOTS, f));
-}
+// Screenshots are not generated: they live only in assets/shots/ (hand-maintained, never in the SDK) and the pages and
+// the SDK's READMEs load them from https://emberkit.shuvam.xyz/assets/shots/.
 
-// 3. the download
+// 2. the download
 const ZIP = path.join(SITE, 'sdk.zip');
 fs.rmSync(ZIP, { force: true });
 execFileSync('zip', ['-rq', ZIP, 'sdk', '-x', 'sdk/node_modules/*', '*.DS_Store', '*/.DS_Store'], { cwd: ROOT, stdio: 'inherit' });
 
 const kb = (f) => Math.round(fs.statSync(f).size / 1024);
-console.log(`vendor/ ${VENDOR.length} files · assets/shots/ ${fs.readdirSync(SHOTS).length} images · sdk.zip ${kb(ZIP)} KB`);
+console.log(`vendor/ ${VENDOR.length} files · sdk.zip ${kb(ZIP)} KB`);
 fs.writeFileSync(path.join(SITE, 'sdk.zip.json'), JSON.stringify({ bytes: fs.statSync(ZIP).size, built: new Date().toISOString() }) + '\n');

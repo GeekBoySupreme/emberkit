@@ -2,7 +2,7 @@
 
 Ready-made phone controls for emberkit remotes. Each one presses in, flashes, springs back and gives a haptic tick. Each one is wired to the big screen in one line.
 
-![The RemoteKit showcase page](assets/showcase.png)
+![The RemoteKit showcase page](https://emberkit.shuvam.xyz/assets/shots/showcase.png)
 
 The live catalog is the **RemoteKit gallery**, `accessories/remotekit.html` on the emberkit site. Open it on a phone to feel the haptics; its "⌘ Try it on your phone" button shows a QR code for the page.
 
@@ -52,7 +52,7 @@ Every control does one of three things:
 
 | Portrait | Landscape (the rotate button, or turn the phone) |
 | --- | --- |
-| ![Portrait layout](assets/layout-portrait.png) | ![Landscape layout](assets/layout-landscape.png) |
+| ![Portrait layout](https://emberkit.shuvam.xyz/assets/shots/layout-portrait.png) | ![Landscape layout](https://emberkit.shuvam.xyz/assets/shots/layout-landscape.png) |
 
 Helpers:
 
@@ -66,7 +66,7 @@ Helpers:
 
 ### Buttons: `rk.button`
 
-![Buttons in every tone](assets/buttons.png)
+![Buttons in every tone](https://emberkit.shuvam.xyz/assets/shots/buttons.png)
 
 ```js
 rk.button({ label: 'Fire', icon: 'crosshairs', tone: 'red', hold: 'fire' })   // input.fire while pressed
@@ -79,7 +79,7 @@ rk.button({ label: 'Jump', icon: 'arrow-up', tone: 'green', tap: 'jump' })   // 
 
 ### Hold, toggle, group
 
-![Held, toggled and disabled buttons](assets/button-modes.png)
+![Held, toggled and disabled buttons](https://emberkit.shuvam.xyz/assets/shots/button-modes.png)
 
 ```js
 rk.group(
@@ -91,7 +91,7 @@ rk.group(
 
 ### D-pad: `rk.dpad`
 
-![Two-way d-pad](assets/dpad.png)
+![Two-way d-pad](https://emberkit.shuvam.xyz/assets/shots/dpad.png)
 
 ```js
 rk.dpad({ axes: 'x' })     // input.left / input.right (booleans)
@@ -100,7 +100,7 @@ rk.dpad({ axes: 'y' })     // input.up / input.down
 
 ### Cross and face buttons: `rk.dpad({ axes: 'xy' })`, `rk.face`
 
-![Cross d-pad and A/B/X/Y face buttons](assets/dpad-cross.png)
+![Cross d-pad and A/B/X/Y face buttons](https://emberkit.shuvam.xyz/assets/shots/dpad-cross.png)
 
 ```js
 rk.dpad({ axes: 'xy', axisKey: 'dir' })   // input.up/down/left/right, plus input.dir = { x, y }
@@ -113,7 +113,7 @@ rk.face({ buttons: [                       // top, left, right, bottom
 
 ### Joystick: `rk.joystick`
 
-![Joystick mid-drag](assets/joystick.png)
+![Joystick mid-drag](https://emberkit.shuvam.xyz/assets/shots/joystick.png)
 
 ```js
 rk.joystick({ key: 'move' })   // input.move = { x, y }, each -1…1, with a dead zone
@@ -123,7 +123,7 @@ The thumb is tied to the centre by an elastic band, so the further you stretch i
 
 ### Trackpad: `rk.trackpad`
 
-![Trackpad mid-drag](assets/trackpad.png)
+![Trackpad mid-drag](https://emberkit.shuvam.xyz/assets/shots/trackpad.png)
 
 ```js
 rk.trackpad({ key: 'steer' })                 // input.steer = -1…1 (horizontal)
@@ -132,7 +132,7 @@ rk.stick({ key: 'pitch', axis: 'y' })         // the vertical version
 
 ### Ability tiles: `rk.ability`
 
-![Ability tiles: ready, glowing, active, cooling, empty](assets/abilities.png)
+![Ability tiles: ready, glowing, active, cooling, empty](https://emberkit.shuvam.xyz/assets/shots/abilities.png)
 
 ```js
 rk.ability({ label: 'Boost', icon: 'angles-up', tone: 'rainbow', action: 'boost',
@@ -153,7 +153,7 @@ The host sends milliseconds left. The tile counts down locally between updates a
 
 ### Meters: `rk.meter`
 
-![Meters at full, warning and critical](assets/meters.png)
+![Meters at full, warning and critical](https://emberkit.shuvam.xyz/assets/shots/meters.png)
 
 ```js
 rk.meter({ label: 'Health', bind: 'hp', max: 100 })          // also: warn: 0.5, crit: 0.1, unit: '%' | '' | 'raw'
@@ -163,7 +163,7 @@ The bar flashes when the value drops and shimmers when it rises.
 
 ### Stats card: `rk.stats`
 
-![Stats card](assets/stats.png)
+![Stats card](https://emberkit.shuvam.xyz/assets/shots/stats.png)
 
 ```js
 rk.stats([
@@ -174,7 +174,7 @@ rk.stats([
 
 ### Faders: `rk.slider`
 
-![Vertical and horizontal faders](assets/sliders.png)
+![Vertical and horizontal faders](https://emberkit.shuvam.xyz/assets/shots/sliders.png)
 
 ```js
 rk.slider({ key: 'throttle', label: 'Throttle' })                          // input.throttle = 0…1
@@ -185,7 +185,7 @@ The fader clicks at every tenth and gives a heavier tick at either end. `steps: 
 
 ### Tilt: `rk.tilt`
 
-![Tilt switch off and on](assets/tilt.png)
+![Tilt switch off and on](https://emberkit.shuvam.xyz/assets/shots/tilt.png)
 
 ```js
 rk.tilt({ key: 'tilt', range: 30 })   // input.tilt = -1…1 while on (30° = full lock)

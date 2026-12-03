@@ -1,5 +1,6 @@
 // emberkit accessories — behaviour shared by the site's pages: highlighted code blocks with a copy button, section
-// headings with rune bookends, a QR code rendered in the browser, the haptics indicator, the navigation stagger.
+// headings with rune bookends, a QR code rendered in the browser, placeholders for images that fail to load, the haptics
+// indicator, the navigation stagger.
 //   window.Site
 (function (root) {
   const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -104,6 +105,22 @@
     host.innerHTML = `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="${light}"/><path fill="${dark}" d="${d}"/></svg>`;
   }
 
+  /* ── screenshots come from emberkit.shuvam.xyz: one that fails to load becomes a placeholder showing its alt text ── */
+  function imageFallbacks(scope = document) {
+    const swap = (img) => {
+      if (img.dataset.missing) return;
+      img.dataset.missing = '1';
+      const ph = document.createElement('div');
+      ph.className = 'img-missing'; ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', img.alt || 'Image unavailable');
+      ph.innerHTML = `<i class="fa-regular fa-image"></i><span>${esc(img.alt || 'Image unavailable')}</span>`;
+      img.replaceWith(ph);
+    };
+    scope.querySelectorAll('img').forEach((img) => {
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) swap(img);   // failed before this ran
+      else img.addEventListener('error', () => swap(img), { once: true });
+    });
+  }
+
   /* ── haptics indicator: shows each buzz on screens that can't vibrate ── */
   function buzzIndicator() {
     const el = document.createElement('div');
@@ -122,5 +139,5 @@
   addEventListener('DOMContentLoaded', () => requestAnimationFrame(() =>
     document.querySelectorAll('.page-nav__item').forEach((el, i) => el.style.setProperty('--i', i))));
 
-  root.Site = { esc, highlight, copyText, codeBlock, upgradeCode, runic, upgradeSections, qr, buzzIndicator };
+  root.Site = { esc, highlight, copyText, codeBlock, upgradeCode, runic, upgradeSections, qr, imageFallbacks, buzzIndicator };
 })(window);

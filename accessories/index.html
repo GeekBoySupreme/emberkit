@@ -116,11 +116,11 @@
     <section id="big-screen" data-tag="Console.host">
       <h2>The big screen</h2>
       <p class="small">The chrome builds itself around your game: round buttons top-right for the rules, the QR code and settings; a rules card whose <b>Remote</b> tab embeds the real phone remote with leader lines to every control (labels come from each control's <code>guide</code> text); a leaderboard with your columns; and a settings popover with the room, players, ping, your toggles and level carousels (mirrored onto every phone).</p>
-      <figure class="shot"><img src="assets/shots/host-intro.png" alt="The big screen lobby: QR code and rules side by side" loading="lazy" /><figcaption>The lobby: QR code and rules, side by side.</figcaption></figure>
+      <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/host-intro.png" alt="The big screen lobby: QR code and rules side by side" loading="lazy" /><figcaption>The lobby: QR code and rules, side by side.</figcaption></figure>
       <div class="shots" style="margin-top:14px">
-        <figure class="shot"><img src="assets/shots/remote-guide.png" alt="Rules, Remote tab: the live remote with labelled controls" loading="lazy" /><figcaption>Rules → Remote: the live remote, labelled.</figcaption></figure>
-        <figure class="shot"><img src="assets/shots/host-leaderboard.png" alt="Leaderboard" loading="lazy" /><figcaption>The leaderboard, ranked by your first column.</figcaption></figure>
-        <figure class="shot"><img src="assets/shots/host-settings.png" alt="Settings popover" loading="lazy" /><figcaption>Settings: room, players, ping, your options.</figcaption></figure>
+        <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/remote-guide.png" alt="Rules, Remote tab: the live remote with labelled controls" loading="lazy" /><figcaption>Rules → Remote: the live remote, labelled.</figcaption></figure>
+        <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/host-leaderboard.png" alt="Leaderboard" loading="lazy" /><figcaption>The leaderboard, ranked by your first column.</figcaption></figure>
+        <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/host-settings.png" alt="Settings popover" loading="lazy" /><figcaption>Settings: room, players, ping, your options.</figcaption></figure>
       </div>
     </section>
 
@@ -128,11 +128,11 @@
       <h2>The phone</h2>
       <p class="small">Join by room code (auto-filled from the QR), pick a callsign — a die suggests one — and a glyph. Start / Pause stays in sync across every phone; a rotate button flips to a two-handed landscape layout with a left-handed mirror; a phone that drops gets its seat back; and at game over each player gets their own result card.</p>
       <div class="shots">
-        <figure class="shot"><img src="assets/shots/remote-callsign.png" alt="Callsign screen" loading="lazy" /><figcaption>Callsign + glyph</figcaption></figure>
-        <figure class="shot"><img src="assets/shots/layout-portrait.png" alt="Portrait remote" loading="lazy" /><figcaption>Controls</figcaption></figure>
-        <figure class="shot"><img src="assets/shots/remote-over.png" alt="Game over card" loading="lazy" /><figcaption>Game over</figcaption></figure>
+        <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/remote-callsign.png" alt="Callsign screen" loading="lazy" /><figcaption>Callsign + glyph</figcaption></figure>
+        <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/layout-portrait.png" alt="Portrait remote" loading="lazy" /><figcaption>Controls</figcaption></figure>
+        <figure class="shot"><img src="https://emberkit.shuvam.xyz/assets/shots/remote-over.png" alt="Game over card" loading="lazy" /><figcaption>Game over</figcaption></figure>
       </div>
-      <figure class="shot" style="margin-top:14px"><img src="assets/shots/layout-landscape.png" alt="Landscape remote" loading="lazy" /><figcaption>Landscape: move on one side, actions on the other.</figcaption></figure>
+      <figure class="shot" style="margin-top:14px"><img src="https://emberkit.shuvam.xyz/assets/shots/layout-landscape.png" alt="Landscape remote" loading="lazy" /><figcaption>Landscape: move on one side, actions on the other.</figcaption></figure>
     </section>
 
     <section id="remotekit" data-tag="RemoteKit(remote)">
@@ -222,7 +222,7 @@
             host.js host.css     # big screen: chrome, players, phases, leaderboard, state push
             remote.js remote.css # phone shell
             controls.js          # one controls table → big-screen hook + phone layout
-            remotekit/           # phone controls + docs with screenshots
+            remotekit/           # phone controls + their docs
           public/                # your game (the example: Orb Dash)
           AGENTS.md              # the step-by-step guide for coding agents
           README.md
@@ -239,6 +239,7 @@
   <script>
     Site.upgradeSections();
     Site.upgradeCode();
+    Site.imageFallbacks();
     // the download's size, written by build.js
     fetch('sdk.zip.json').then((r) => r.json()).then((j) => {
       document.getElementById('zipSize').textContent = `· ${(j.bytes / 1048576).toFixed(1)} MB`;

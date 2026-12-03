@@ -37,7 +37,6 @@ Some of `accessories/` is generated from `sdk/`, so the site can't drift from th
 | Generated file | Contents |
 | --- | --- |
 | `vendor/` | The SDK runtime files the pages load |
-| `assets/shots/` | The screenshots |
 | `sdk.zip` and `sdk.zip.json` | The download and its size |
 
 Rebuild it after changing anything in `sdk/`, then serve the folder with any static server:
@@ -47,7 +46,9 @@ node accessories/build.js
 python3 -m http.server 8080 -d accessories    # http://localhost:8080
 ```
 
-`index.html`, `remotekit.html`, `site.css`, `site.js`, `assets/starry-night.svg` and `assets/emberkit.svg` (a copy of the root `emberkit.svg`) are hand-written. Both pages load `navigation.js` from shuvam.xyz for the heading navigation on the right edge.
+`index.html`, `remotekit.html`, `site.css`, `site.js`, `assets/starry-night.svg` and `assets/emberkit.svg` (a copy of the root `emberkit.svg`) are hand-written.
+
+The screenshots live only in `accessories/assets/shots/`, not in the SDK, which keeps `sdk.zip` small. The site and the SDK's READMEs load them from `https://emberkit.shuvam.xyz/assets/shots/`, and the site shows a placeholder for any that fail to load. To add or replace a screenshot, put it in that folder and deploy the site. Both pages load `navigation.js` from shuvam.xyz for the heading navigation on the right edge.
 
 ---
 
