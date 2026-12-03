@@ -1,4 +1,4 @@
-<img src="emberkit.svg" alt="emberkit" width="86" height="86" />
+<img src="emberkit.svg" alt="emberkit" width="120" height="120" />
 
 # emberkit
 
