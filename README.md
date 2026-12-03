@@ -1,18 +1,10 @@
-<p align="center">
-  <img src="emberkit.svg" alt="emberkit" width="64" height="64" />
-</p>
+<img src="emberkit.svg" alt="emberkit" width="86" height="86" />
 
-<h1 align="center">emberkit</h1>
+# emberkit
 
-<p align="center">
-  Turn any web game into a couch-multiplayer game. The game runs on a big screen, and everyone joins by scanning a QR code; their phones become the controllers.
-</p>
+Turn any web game into a couch-multiplayer game. The game runs on a big screen, and everyone joins by scanning a QR code; their phones become the controllers.
 
-<p align="center">
-  By <a href="https://twitter.com/shuvam360">@shuvam360</a> on Twitter
-</p>
-
-![The emberkit showcase site](sdk/sdk/remotekit/assets/showcase.png)
+**Live site, with the full guide and the RemoteKit gallery: [emberkit.shuvam.xyz](https://emberkit.shuvam.xyz)**
 
 ## What's in this repository
 
@@ -56,3 +48,7 @@ python3 -m http.server 8080 -d accessories    # http://localhost:8080
 ```
 
 `index.html`, `remotekit.html`, `site.css`, `site.js`, `assets/starry-night.svg` and `assets/emberkit.svg` (a copy of the root `emberkit.svg`) are hand-written. Both pages load `navigation.js` from shuvam.xyz for the heading navigation on the right edge.
+
+---
+
+Made by Shuvam Manna · [@shuvam360](https://twitter.com/shuvam360)

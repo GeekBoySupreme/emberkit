@@ -30,9 +30,9 @@ html body { overflow: auto; font-family: 'Inter', sans-serif; color: var(--soft)
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } }
 /* Jacquard has one weight: a stroke in the page colour, painted over the fill, thins every pixel stroke */
 .big { margin: 0; font-family: var(--pixel); font-weight: 400; font-size: 76px; line-height: 1; color: #fff; letter-spacing: 2px; -webkit-text-stroke: 1.2px var(--ink); }
-/* the emberkit hero: the icon, the name in Sacramento under it, the pronunciation; centred */
-.hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 18px; }
-.hero-icon { display: block; width: 64px; height: 64px; max-width: 64px; max-height: 64px; }
+/* the emberkit hero (no banner above it): the icon, the name in Sacramento under it, the pronunciation; left-aligned */
+.hero { display: flex; flex-direction: column; align-items: flex-start; text-align: left; margin: 12vh 0 18px; }
+.hero-icon { display: block; width: 96px; height: 96px; max-width: 96px; max-height: 96px; }
 .brand { margin: 6px 0 0; font: 400 84px/1 var(--script); color: #fff; }
 .hero .pron { margin: 4px 0 0; }
 .pron { margin: 10px 0 18px; font-size: 18px; line-height: 28px; letter-spacing: 0.4px; font-style: italic; }
